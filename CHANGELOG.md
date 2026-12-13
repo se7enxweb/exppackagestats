@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.0.2 (not tagged yet)
+## 1.0.3 (2026-12-13)
+
+- Updated: a run that only reported its start (a command line run that never sent its result) counts as left, not as
+  a requirements check.
+- Updated: the line of our own automation also shows before the first public run, under "No data yet".
+
+## 1.0.2 (2026-12-13)
 
 - Added: `[WizardSettings] ViewSiteData`: the installations section shows the view an external store keeps in
   ezsite_data (on exponential.earth `expinstaller_runs_view`, the one store of every install path behind
