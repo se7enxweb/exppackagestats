@@ -10,7 +10,21 @@
  */
 
 $source = preg_replace( '/\.json$/', '', (string) ( $Params['Source'] ?? '' ) );
-$view = in_array( $source, expPackageStatsRefresher::SOURCES, true ) ? expPackageStatsStore::instance()->loadView( $source ) : null;
+$wizard = $source === 'setup-wizard';
+if ( $wizard )
+{
+    // the setup wizard's runs (expPackageStatsWizardStore): an empty view until the first report
+    $view = ( new expPackageStatsWizardStore() )->loadView();
+    if ( !$view )
+    {
+        $view = expPackageStatsWizard::build( array(), gmdate( 'Y-m-d' ), 0 );
+    }
+    $view['attempt_at'] = (int) $view['built_at'];
+}
+else
+{
+    $view = in_array( $source, expPackageStatsRefresher::SOURCES, true ) ? expPackageStatsStore::instance()->loadView( $source ) : null;
+}
 
 // no ob_end_clean() here: under Velocity the engine's own output buffer must stay; cleanExit() sends what was echoed
 header( 'Content-Type: application/json; charset=utf-8' );
@@ -21,11 +35,12 @@ if ( !$view )
 {
     http_response_code( 404 );
     header( 'Cache-Control: no-store' );
-    echo json_encode( array( 'error' => 'not found', 'sources' => expPackageStatsRefresher::SOURCES ) ), "\n";
+    echo json_encode( array( 'error' => 'not found', 'sources' => array_merge( expPackageStatsRefresher::SOURCES, array( 'setup-wizard' ) ) ) ), "\n";
     eZExecution::cleanExit();
 }
 
-$maxAge = (int) eZINI::instance( 'exppackagestats.ini' )->variable( 'JsonSettings', 'MaxAge' );
+$maxAge = $wizard ? min( 300, (int) eZINI::instance( 'exppackagestats.ini' )->variable( 'JsonSettings', 'MaxAge' ) )
+                  : (int) eZINI::instance( 'exppackagestats.ini' )->variable( 'JsonSettings', 'MaxAge' );
 $etag = '"pks-' . $source . '-' . (int) $view['attempt_at'] . '"';
 header( 'Cache-Control: public, max-age=' . max( 0, $maxAge ) );
 header( 'Expires: ' . gmdate( 'D, d M Y H:i:s', time() + max( 0, $maxAge ) ) . ' GMT' );
@@ -40,5 +55,5 @@ if ( isset( $_SERVER['HTTP_IF_NONE_MATCH'] ) && trim( $_SERVER['HTTP_IF_NONE_MAT
     http_response_code( 304 );
     eZExecution::cleanExit();
 }
-echo json_encode( expPackageStatsView::forJson( $view ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ), "\n";
+echo json_encode( $wizard ? expPackageStatsWizard::forJson( $view ) : expPackageStatsView::forJson( $view ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ), "\n";
 eZExecution::cleanExit();

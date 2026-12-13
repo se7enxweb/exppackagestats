@@ -5,6 +5,8 @@
  *   fetch( 'exppackagestats', 'view', hash( 'source', 'npm' ) )               one source: totals, rows, times
  *   fetch( 'exppackagestats', 'combined', hash( 'sources', array( ... ) ) )   the sources together, with shares
  *   fetch( 'exppackagestats', 'stamp' )                                       a string that changes with each run
+ *   fetch( 'exppackagestats', 'wizard' )                                      the setup wizard's runs (classes, versions)
+ *   fetch( 'exppackagestats', 'wizard_stamp' )                                a string that changes with its figures
  *
  * Numbers come as integers and, with the suffix _f, formatted with the thousands separator of the siteaccess's
  * locale; each period also has its change against the period before (change_day, change_week, change_month).
@@ -51,6 +53,91 @@ class expPackageStatsFunctionCollection
             $parts[] = $source . ':' . (int) ( $times['attempt_at'] ?? 0 );
         }
         return array( 'result' => $parts ? implode( '-', $parts ) : 'none' );
+    }
+
+    public function fetchWizard()
+    {
+        $view = null;
+        try
+        {
+            $store = new expPackageStatsWizardStore();
+            // reports came in since the last build: build now (at most every RebuildSeconds)
+            if ( $store->ready() )
+            {
+                $store->rebuildIfDue( time() );
+            }
+            $view = $store->loadView();
+        }
+        catch ( Throwable $e )
+        {
+            eZDebug::writeError( $e->getMessage(), __METHOD__ );
+        }
+        return array( 'result' => self::decorateWizard( $view ?: expPackageStatsWizard::build( array(), gmdate( 'Y-m-d' ), 0 ) ) );
+    }
+
+    public function fetchWizardStamp()
+    {
+        try
+        {
+            $store = new expPackageStatsWizardStore();
+            if ( $store->ready() )
+            {
+                $store->rebuildIfDue( time() );
+            }
+            return array( 'result' => $store->stamp() );
+        }
+        catch ( Throwable $e )
+        {
+            return array( 'result' => 'w0' );
+        }
+    }
+
+    /** The setup wizard view with formatted numbers (suffix _f) and shares of the runs (pct_*). */
+    public static function decorateWizard( array $view, ?string $separator = null ): array
+    {
+        if ( $separator === null )
+        {
+            $separator = ',';
+            if ( class_exists( 'eZLocale' ) )
+            {
+                $sep = eZLocale::instance()->attribute( 'thousands_separator' );
+                if ( is_string( $sep ) && $sep !== '' )
+                {
+                    $separator = $sep;
+                }
+            }
+        }
+        $f = function ( array $c ) use ( $separator ): array {
+            foreach ( array( 'runs', 'installs', 'new', 'reinstall', 'check', 'failed', 'incomplete', 'confirmed_both' ) as $k )
+            {
+                if ( isset( $c[$k] ) )
+                {
+                    $c[$k . '_f'] = number_format( (int) $c[$k], 0, '.', $separator );
+                }
+            }
+            $c['left'] = (int) ( $c['incomplete'] ?? 0 ) + (int) ( $c['failed'] ?? 0 );
+            $c['left_f'] = number_format( $c['left'], 0, '.', $separator );
+            $runs = (int) ( $c['runs'] ?? 0 );
+            foreach ( array( 'installs', 'check', 'failed', 'incomplete' ) as $k )
+            {
+                $c['pct_' . $k] = $runs > 0 ? (int) round( (int) ( $c[$k] ?? 0 ) * 100 / $runs ) : 0;
+            }
+            return $c;
+        };
+        foreach ( array( 'totals', 'month', 'prev_month' ) as $k )
+        {
+            $view[$k] = $f( $view[$k] ?? array() );
+        }
+        foreach ( array( 'runs', 'installs' ) as $k )
+        {
+            $view['change_' . $k] = expPackageStatsView::change( (int) ( $view['month'][$k] ?? 0 ), (int) ( $view['prev_month'][$k] ?? 0 ) );
+        }
+        foreach ( $view['versions'] ?? array() as $i => $row )
+        {
+            $view['versions'][$i] = $f( $row );
+        }
+        unset( $view['series'], $view['series_installs'] );
+        return $view;
     }
 
     /** Formatted numbers and changes for a view or the combined figures. */

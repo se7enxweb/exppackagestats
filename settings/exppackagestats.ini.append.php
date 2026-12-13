@@ -57,6 +57,24 @@ PublicURL=/exppackagestats/json/%s.json
 # Cache-Control max-age of exppackagestats/json/<source>, in seconds
 MaxAge=900
 
+[WizardSettings]
+# The reports of the Exponential setup wizard (kernel/setup, site.ini [SetupSettings] Telemetry), received by the
+# view exppackagestats/wizard and counted per run (expPackageStatsWizard). disabled: every report gets 403.
+Enabled=enabled
+# A report is a few fields; larger posts get 413
+MaxBodyBytes=1024
+# Limits of the receiver, counted from the stored runs (no address is kept): new runs per minute, reports per
+# minute over all runs, reports of one run
+NewRunsPerMinute=60
+ReportsPerMinute=600
+MaxEventsPerRun=400
+# Runs older than this are compacted into daily counts per version and class, then deleted
+KeepRunDays=90
+# The view is rebuilt after reports at most every this many seconds (and by refresh.php)
+RebuildSeconds=30
+# Weeks in the sparkline of a version
+SparkWeeks=12
+
 [AlertSettings]
 # refresh.php --check exits 1 when a source has not finished a run cleanly for this many hours
 FailingHours=24

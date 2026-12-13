@@ -436,7 +436,49 @@
         }
     }
 
+    /* ---------- setup wizard runs (templates exppackagestats/wizard.tpl) ---------- */
+    function setupWizard(section) {
+        var url = section.getAttribute('data-pks-json');
+        var controls = section.querySelector('[data-pks-controls]');
+        if (!url || !section.querySelector('[data-pks-plot]')) { return; }
+        if (controls) { controls.hidden = false; }
+        var started = false;
+        function load() {
+            if (started) { return; }
+            started = true;
+            fetch(url, { credentials: 'omit', headers: { Accept: 'application/json' } })
+                .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
+                .then(function (json) {
+                    var data = { daily: json.daily };
+                    var chart = new Chart(section, data, 'runs');
+                    section.querySelectorAll('[data-pks-series]').forEach(function (b) {
+                        b.addEventListener('click', function () {
+                            var key = b.getAttribute('data-pks-series');
+                            data.daily = json[key] || json.daily;
+                            chart.unit = key === 'daily' ? 'runs' : 'installations';
+                            section.querySelectorAll('[data-pks-series]').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+                            chart.draw();
+                        });
+                    });
+                })
+                .catch(function () {
+                    var plot = section.querySelector('[data-pks-plot]');
+                    if (plot) { plot.innerHTML = '<p class="pks-plot-note">The chart could not be loaded; every figure is in the table below.</p>'; }
+                    if (controls) { controls.hidden = true; }
+                });
+        }
+        if ('IntersectionObserver' in window) {
+            var seen = new IntersectionObserver(function (entries) {
+                if (entries.some(function (e) { return e.isIntersecting; })) { seen.disconnect(); load(); }
+            }, { rootMargin: '600px 0px' });
+            seen.observe(section);
+        } else {
+            load();
+        }
+    }
+
     Array.prototype.forEach.call(sections, function (section) {
+        if (section.hasAttribute('data-pks-wizard')) { setupWizard(section); return; }
         if (section.querySelector('[data-pks-table]')) { setup(section); }
     });
 }());

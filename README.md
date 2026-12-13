@@ -61,6 +61,37 @@ button. The three largest gains of the last 7 days over the 7 before are marked 
 `PolicyOmitList[]=exppackagestats/json`, cached for `[JsonSettings] MaxAge` seconds with an ETag): the update times,
 the totals, every package with its figures, and the combined daily series. A URL wildcard can give it a nicer address.
 
+## Setup wizard reports
+
+The Exponential setup wizard (kernel/setup, from Exponential 6.0.15) reports its use when
+`site.ini [SetupSettings] Telemetry=enabled` (the default; `disabled` turns it off). This extension receives and counts
+those reports:
+
+- **Receiver**: the view `exppackagestats/wizard` (public through `PolicyOmitList[]=exppackagestats/wizard`), POST only,
+  `application/x-www-form-urlencoded`, at most `[WizardSettings] MaxBodyBytes`. Fields: `r` a random run id
+  (32 hex), `v` the version, `php` major.minor, `db` the database type, `k` new or reinstall, `via` server or browser,
+  `e` up to 8 events (`view.<Step>`, `done.<Step>`, `result.success`, `result.failure`). Every field is matched
+  against a pattern or a list; anything else is ignored. Answers 204, or 400/403/405/413/429/503.
+- **Privacy**: no address, host name, user agent or referrer is read or stored: one row per run with the fields
+  above. The wizard reports each page from its PHP and from the browser; both land on the same run row, so a run
+  counts once (and the page shows how many were confirmed by both).
+- **Limits**: new runs per minute, reports per minute and reports per run, counted from the stored rows (no address
+  needed, shared by every node).
+- **Classes**: an installation (new or re-installation: the wizard reached its last page), failed, requirements check
+  only (only Welcome, SystemCheck, SystemFinetune) or left after the checks.
+- **Storage**: tables `exppackagestats_wizard_run` and `exppackagestats_wizard_daily` (`sql/<engine>/wizard.sql`,
+  MySQL/MariaDB, PostgreSQL, SQLite). Runs older than `KeepRunDays` are compacted into daily counts.
+
+```bash
+php extension/exppackagestats/bin/php/wizard.php --create-tables   # once (refresh.php also creates them when missing)
+php extension/exppackagestats/bin/php/wizard.php --add-url-wildcard=download/statistics/setup-wizard   # a nicer address
+php extension/exppackagestats/bin/php/wizard.php [--rebuild] [--json]
+```
+
+Show it with `{include uri='design:exppackagestats/wizard.tpl' wizard=fetch( 'exppackagestats', 'wizard' )
+json_url='/exppackagestats/json/setup-wizard.json'}`; it says "No data yet" until the first report.
+The JSON `exppackagestats/json/setup-wizard` has the totals, the last 30 days, every version and the daily series.
+
 ## Storage
 
 `[StorageSettings] Backend=sitedata` (default) keeps the documents in the kernel's `ezsite_data` table, so every node

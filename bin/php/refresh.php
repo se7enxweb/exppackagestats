@@ -7,6 +7,8 @@
  *   php extension/exppackagestats/bin/php/refresh.php [--source=npm|packagist] [--dry-run] [--json]
  *   php extension/exppackagestats/bin/php/refresh.php --check [--json]
  *
+ * A full run (no --source, no --dry-run) also compacts and rebuilds the setup wizard figures (bin/php/wizard.php).
+ *
  * --dry-run  fetch and build, print the result, store nothing
  * --check    fetch nothing: exit 1 when a source has not finished a run cleanly for [AlertSettings] FailingHours
  *            (or has never run), else 0
@@ -99,6 +101,34 @@ foreach ( $result as $source => $r )
         foreach ( $r['errors'] as $error )
         {
             $cli->output( "  error: $error" );
+        }
+    }
+}
+// the setup wizard's runs: compact the old ones and rebuild the view (nothing is fetched for them)
+if ( !$options['dry-run'] && !$options['source'] )
+{
+    try
+    {
+        $wizard = new expPackageStatsWizardStore();
+        if ( !$wizard->ready() )
+        {
+            $wizard->createTables( dirname( __DIR__, 2 ) );
+        }
+        if ( $wizard->ready() )
+        {
+            $compacted = $wizard->compact( $now );
+            $view = $wizard->rebuild( $now );
+            if ( !$options['json'] )
+            {
+                $cli->output( sprintf( 'PASS setup-wizard: %d runs, %d installations, %d runs compacted', $view['totals']['runs'], $view['totals']['installs'], $compacted ) );
+            }
+        }
+    }
+    catch ( Throwable $e )
+    {
+        if ( !$options['json'] )
+        {
+            $cli->output( 'FAIL setup-wizard: ' . $e->getMessage() );
         }
     }
 }

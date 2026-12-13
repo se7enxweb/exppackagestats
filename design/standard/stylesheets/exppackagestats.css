@@ -9,6 +9,10 @@
   --pks-up-ink: #15803d;
   --pks-down-ink: #b91c1c;
   --pks-mover-bg: #fff7ed;
+  --pks-wz-installs: #15803d;
+  --pks-wz-check: #2563eb;
+  --pks-wz-incomplete: #a16207;
+  --pks-wz-failed: #b91c1c;
 }
 [data-theme="dark"] {
   --pks-src-packagist: #ea6a1c;
@@ -16,6 +20,10 @@
   --pks-up-ink: #4ade80;
   --pks-down-ink: #f87171;
   --pks-mover-bg: #2a1b14;
+  --pks-wz-installs: #4ade80;
+  --pks-wz-check: #60a5fa;
+  --pks-wz-incomplete: #facc15;
+  --pks-wz-failed: #f87171;
 }
 
 .pks {
@@ -292,3 +300,12 @@ th[aria-sort="descending"] .pks-sort::after { content: " \2193"; opacity: 1; }
   .pks-share-seg, .pks-key { forced-color-adjust: none; }
   .pks-line, .pks-spark polyline { stroke: CanvasText; }
 }
+
+/* ---------- setup wizard runs (exppackagestats/wizard.tpl) ---------- */
+.pks-wz { --pks-series: var(--pks-wz-installs); }
+.pks-wz .pks-share { margin: 0 0 1.25rem; }
+.pks-wz-installs { background: var(--pks-wz-installs); }
+.pks-wz-check { background: var(--pks-wz-check); }
+.pks-wz-incomplete { background: var(--pks-wz-incomplete); }
+.pks-wz-failed { background: var(--pks-wz-failed); }
+.pks-wz-table .pks-name { color: var(--pks-ink); font-weight: 700; }

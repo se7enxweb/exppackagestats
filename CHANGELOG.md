@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.1 (unreleased)
+
+- Added: setup wizard reports: the receiver `exppackagestats/wizard` for the anonymous reports of the Exponential
+  setup wizard (random run id, version, steps, outcome, PHP major.minor, database type; no address or host name),
+  de-duplicated per run (the wizard's server and browser report the same page), with limits counted from the stored
+  rows, tables for MySQL/MariaDB, PostgreSQL and SQLite, and compaction of old runs into daily counts.
+- Added: template `exppackagestats/wizard.tpl` (installations new and re-installations, wizard runs, requirements
+  checks only, how runs ended, a chart of runs or installations per day, a table per version with sparklines; "No
+  data yet" until the first report), fetch functions `wizard` and `wizard_stamp`, and the JSON
+  `exppackagestats/json/setup-wizard`.
+- Added: `bin/php/wizard.php` (`--create-tables`, `--rebuild`, `--add-url-wildcard`); `refresh.php` also compacts and
+  rebuilds the wizard figures and creates their tables when missing.
+
 ## 1.0.0 (2026-12-12)
 
 First release.

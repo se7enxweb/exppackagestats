@@ -15,7 +15,7 @@
 date_default_timezone_set( 'UTC' );
 
 $checkout = dirname( __DIR__ );
-foreach ( array( 'series', 'http', 'npmfetcher', 'packagistfetcher', 'view', 'store', 'refresher', 'functioncollection' ) as $name )
+foreach ( array( 'series', 'http', 'npmfetcher', 'packagistfetcher', 'view', 'store', 'refresher', 'functioncollection', 'wizard' ) as $name )
 {
     require_once $checkout . "/classes/exppackagestats$name.php";
 }

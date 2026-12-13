@@ -29,3 +29,17 @@ $FunctionList['stamp'] = array(
     'parameter_type' => 'standard',
     'parameters' => array(),
 );
+$FunctionList['wizard'] = array(
+    'name' => 'wizard',
+    'operation_types' => array( 'read' ),
+    'call_method' => array( 'class' => 'expPackageStatsFunctionCollection', 'method' => 'fetchWizard' ),
+    'parameter_type' => 'standard',
+    'parameters' => array(),
+);
+$FunctionList['wizard_stamp'] = array(
+    'name' => 'wizard_stamp',
+    'operation_types' => array( 'read' ),
+    'call_method' => array( 'class' => 'expPackageStatsFunctionCollection', 'method' => 'fetchWizardStamp' ),
+    'parameter_type' => 'standard',
+    'parameters' => array(),
+);
