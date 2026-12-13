@@ -315,6 +315,11 @@ class expPackageStatsWizardStore
                                                $s( $report['php'] ), $s( $report['db'] ), $s( $report['channel'] ), (int) ( $report['internal'] ?? 0 ), "''", 0, 0 ) ) . ')';
         $this->db->query( $this->insertIgnore( self::UPGRADE_TABLE, $columns, $values ) );
         $set = array( 'updated = ' . $now, 'via = via | ' . (int) $report['via'], 'events = events + 1' );
+        if ( $outcome !== '' )
+        {
+            // the result names the version the upgrade reached (or aimed at); the start may only know the one before
+            $set[] = 'to_version = ' . $s( $report['version'] );
+        }
         if ( $outcome === 'success' )
         {
             $set[] = "outcome = 'success'";
