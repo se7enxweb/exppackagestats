@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.1 (unreleased)
+## 1.0.1 (2026-12-13)
 
 - Added: setup wizard reports: the receiver `exppackagestats/wizard` for the anonymous reports of the Exponential
   setup wizard (random run id, version, steps, outcome, PHP major.minor, database type; no address or host name),
