@@ -1,0 +1,156 @@
+{
+ "objects": [
+  {
+   "dependents": "0",
+   "downloads": {
+    "monthly": 566,
+    "weekly": 566
+   },
+   "flags": {
+    "insecure": 0
+   },
+   "package": {
+    "date": "2026-12-11T06:11:51.551Z",
+    "description": "Typed, dependency-free client for the Exponential CMS GraphQL API: siteaccesses, API keys and OAuth tokens, retries that honor Retry-After, request shield detection, cache tags, signed webhooks and Server-Sent Events.",
+    "keywords": [
+     "exponential",
+     "exponential-cms",
+     "graphql",
+     "headless",
+     "cms",
+     "sdk",
+     "typescript"
+    ],
+    "license": "MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later",
+    "links": {
+     "bugs": "https://github.com/se7enxweb/exponentialcms-client/issues",
+     "homepage": "https://github.com/se7enxweb/exponentialcms-client#readme",
+     "npm": "https://www.npmjs.com/package/@exponentialcms/client",
+     "repository": "git+https://github.com/se7enxweb/exponentialcms-client.git"
+    },
+    "maintainers": [
+     {
+      "username": "se7enxweb"
+     }
+    ],
+    "name": "@exponentialcms/client",
+    "sanitized_name": "@exponentialcms/client",
+    "version": "1.0.3"
+   },
+   "score": {
+    "detail": {
+     "maintenance": 1,
+     "popularity": 1,
+     "quality": 1
+    },
+    "final": 33.66935
+   },
+   "searchScore": 33.66935,
+   "updated": "2026-12-11T06:12:22.595Z"
+  },
+  {
+   "dependents": "0",
+   "downloads": {
+    "monthly": 425,
+    "weekly": 425
+   },
+   "flags": {
+    "insecure": 0
+   },
+   "package": {
+    "date": "2026-12-11T06:22:50.105Z",
+    "description": "The rich text of Exponential CMS (ezxmltext) as a typed tree: parse the stored XML, render it to HTML, plain text or Markdown, with your own links and embeds.",
+    "keywords": [
+     "exponential",
+     "exponential-cms",
+     "richtext",
+     "ezxmltext",
+     "xml",
+     "markdown",
+     "typescript"
+    ],
+    "license": "MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later",
+    "links": {
+     "bugs": "https://github.com/se7enxweb/exponentialcms-richtext/issues",
+     "homepage": "https://github.com/se7enxweb/exponentialcms-richtext#readme",
+     "npm": "https://www.npmjs.com/package/@exponentialcms/richtext",
+     "repository": "git+https://github.com/se7enxweb/exponentialcms-richtext.git"
+    },
+    "maintainers": [
+     {
+      "username": "se7enxweb"
+     }
+    ],
+    "name": "@exponentialcms/richtext",
+    "sanitized_name": "@exponentialcms/richtext",
+    "version": "1.0.3"
+   },
+   "score": {
+    "detail": {
+     "maintenance": 1,
+     "popularity": 1,
+     "quality": 1
+    },
+    "final": 32.788925
+   },
+   "searchScore": 32.788925,
+   "updated": "2026-12-11T06:23:21.070Z"
+  },
+  {
+   "dependents": 0,
+   "downloads": {
+    "monthly": 0,
+    "weekly": 0
+   },
+   "flags": {
+    "insecure": 0
+   },
+   "package": {
+    "date": "2026-12-11T06:30:32.901Z",
+    "description": "Scaffolds an app on the Exponential CMS: a React or Vue (Vite) SPA that renders a typed query in about ten lines, or a full-stack Next.js, Nuxt, SvelteKit or Astro starter with codegen, cache-tag webhooks and draft previews; and starts Exponential 6 with ",
+    "keywords": [
+     "exponential",
+     "exponential-cms",
+     "create",
+     "scaffold",
+     "vite",
+     "react",
+     "vue",
+     "nextjs",
+     "nuxt",
+     "sveltekit",
+     "astro",
+     "headless",
+     "typescript"
+    ],
+    "license": "MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later",
+    "links": {
+     "bugs": "https://github.com/se7enxweb/create-exponentialcms/issues",
+     "homepage": "https://github.com/se7enxweb/create-exponentialcms#readme",
+     "npm": "https://www.npmjs.com/package/create-exponentialcms",
+     "repository": "git+https://github.com/se7enxweb/create-exponentialcms.git"
+    },
+    "maintainers": [
+     {
+      "username": "se7enxweb"
+     }
+    ],
+    "name": "create-exponentialcms",
+    "sanitized_name": "create-exponentialcms",
+    "version": "1.0.1"
+   },
+   "score": {
+    "detail": {
+     "maintenance": 1,
+     "popularity": 1,
+     "quality": 1
+    },
+    "final": 0
+   },
+   "searchScore": 0,
+   "updated": "2026-12-11T06:31:04.986Z"
+  }
+ ],
+ "time": "2026-12-13T04:59:57.221Z",
+ "total": 3
+}

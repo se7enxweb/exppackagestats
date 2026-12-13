@@ -1,0 +1,72 @@
+{
+ "package": {
+  "dependents": 5,
+  "description": "Exponential Google Mapping Location solution within an extension",
+  "downloads": {
+   "daily": 1135,
+   "monthly": 34993,
+   "total": 51286
+  },
+  "favers": 2,
+  "github_forks": 8,
+  "github_open_issues": 0,
+  "github_stars": 2,
+  "github_watchers": 0,
+  "language": "PHP",
+  "name": "se7enxweb/ezgmaplocation",
+  "repository": "https://github.com/se7enxweb/ezgmaplocation",
+  "suggesters": 6,
+  "time": "2024-01-29T07:55:34+00:00",
+  "type": "exponential-extension",
+  "versions": {
+   "dev-master": {
+    "license": [
+     "GPL-2.0-or-later"
+    ],
+    "time": "2026-12-03T18:56:08+00:00",
+    "version": "dev-master",
+    "version_normalized": "dev-master"
+   },
+   "v6.1.3": {
+    "license": [
+     "GPL-2.0-or-later"
+    ],
+    "time": "2026-10-26T11:30:12+00:00",
+    "version": "v6.1.3",
+    "version_normalized": "6.1.3.0"
+   },
+   "v6.1.4": {
+    "license": [
+     "GPL-2.0-or-later"
+    ],
+    "time": "2026-10-29T06:30:13+00:00",
+    "version": "v6.1.4",
+    "version_normalized": "6.1.4.0"
+   },
+   "v6.1.5": {
+    "license": [
+     "GPL-2.0-or-later"
+    ],
+    "time": "2026-10-29T19:58:13+00:00",
+    "version": "v6.1.5",
+    "version_normalized": "6.1.5.0"
+   },
+   "v6.1.6": {
+    "license": [
+     "GPL-2.0-or-later"
+    ],
+    "time": "2026-12-02T04:28:10+00:00",
+    "version": "v6.1.6",
+    "version_normalized": "6.1.6.0"
+   },
+   "v6.1.7": {
+    "license": [
+     "GPL-2.0-or-later"
+    ],
+    "time": "2026-12-03T18:56:08+00:00",
+    "version": "v6.1.7",
+    "version_normalized": "6.1.7.0"
+   }
+  }
+ }
+}

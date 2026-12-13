@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The exppackagestats tests: the daily series, the npm and Packagist fetchers against recorded answers, the view
+  (periods, changes, top movers, shares) and, inside an installation, a render of the templates through the kernel.
+  No network and no database. Run from extension/exppackagestats inside an installation, with PHPUnit 9.6 or later:
+    phpunit -c phpunit.xml.dist
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         bootstrap="tests/bootstrap.php"
+         colors="false"
+         failOnWarning="true"
+         failOnRisky="true"
+         beStrictAboutOutputDuringTests="true">
+    <testsuites>
+        <testsuite name="unit">
+            <directory suffix="Test.php">tests/unit</directory>
+        </testsuite>
+        <testsuite name="render">
+            <directory suffix="Test.php">tests/render</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

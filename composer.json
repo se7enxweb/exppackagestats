@@ -1,0 +1,38 @@
+{
+    "name": "se7enxweb/exppackagestats",
+    "description": "Package download statistics for Exponential: every npm package of a maintainer and every Packagist package of a vendor, fetched on a schedule with daily history, stored, and shown with headline tiles, an interactive chart, a sortable and searchable table or cards, and a public JSON.",
+    "type": "exponential-extension",
+    "keywords": [
+        "Exponential",
+        "extension",
+        "statistics",
+        "downloads",
+        "npm",
+        "packagist",
+        "composer"
+    ],
+    "homepage": "https://github.com/se7enxweb/exppackagestats",
+    "license": "GPL-2.0-or-later",
+    "authors": [
+        {
+            "name": "7x",
+            "homepage": "https://se7enx.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/se7enxweb/exppackagestats/issues",
+        "source": "https://github.com/se7enxweb/exppackagestats"
+    },
+    "require": {
+        "php": ">=8.0",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "se7enxweb/exponential-legacy-installer": "^2.2.6"
+    },
+    "extra": {
+        "exponential": { "status": "supported" },
+        "exponential-extension-name": "exppackagestats",
+        "ezpublish-legacy-extension-name": "exppackagestats"
+    }
+}

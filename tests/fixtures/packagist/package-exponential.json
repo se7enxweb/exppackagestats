@@ -1,0 +1,80 @@
+{
+ "package": {
+  "dependents": 11,
+  "description": "Exponential 6. Maintained by 7x. For General Use With PHP 8.0 through 8.5. Further feature releases in development. Please sponsor our work on the Exponential (CMS System). This is capable of being used standalone or combined with Ibexa OSS",
+  "downloads": {
+   "daily": 0,
+   "monthly": 5067,
+   "total": 5475
+  },
+  "favers": 13,
+  "github_forks": 26,
+  "github_open_issues": 3,
+  "github_stars": 13,
+  "github_watchers": 2,
+  "language": "PHP",
+  "name": "se7enxweb/exponential",
+  "repository": "https://github.com/se7enxweb/exponential",
+  "suggesters": 2,
+  "time": "2025-08-12T18:27:47+00:00",
+  "type": "ezpublish-legacy",
+  "versions": {
+   "6.0.14.x-dev": {
+    "license": [
+     "GPL-2.0-or-later"
+    ],
+    "time": "2026-06-07T12:18:59+00:00",
+    "version": "6.0.14.x-dev",
+    "version_normalized": "6.0.14.9999999-dev"
+   },
+   "dev-main": {
+    "license": [
+     "GPL-2.0-or-later"
+    ],
+    "time": "2026-12-12T20:46:42+00:00",
+    "version": "dev-main",
+    "version_normalized": "dev-main"
+   },
+   "v6.0.10": {
+    "license": [
+     "GPL-2.0-or-later"
+    ],
+    "time": "2025-08-29T00:08:41+00:00",
+    "version": "v6.0.10",
+    "version_normalized": "6.0.10.0"
+   },
+   "v6.0.11": {
+    "license": [
+     "GPL-2.0-or-later"
+    ],
+    "time": "2025-12-31T00:27:39+00:00",
+    "version": "v6.0.11",
+    "version_normalized": "6.0.11.0"
+   },
+   "v6.0.12": {
+    "license": [
+     "GPL-2.0-or-later"
+    ],
+    "time": "2026-02-10T10:09:24+00:00",
+    "version": "v6.0.12",
+    "version_normalized": "6.0.12.0"
+   },
+   "v6.0.13": {
+    "license": [
+     "GPL-2.0-or-later"
+    ],
+    "time": "2026-04-18T09:58:24+00:00",
+    "version": "v6.0.13",
+    "version_normalized": "6.0.13.0"
+   },
+   "v6.0.14": {
+    "license": [
+     "GPL-2.0-or-later"
+    ],
+    "time": "2026-06-07T12:18:59+00:00",
+    "version": "v6.0.14",
+    "version_normalized": "6.0.14.0"
+   }
+  }
+ }
+}

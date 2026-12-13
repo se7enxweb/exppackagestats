@@ -1,0 +1,7 @@
+{
+ "https://packagist.org/packages/list.json?vendor=se7enxweb": "list.json",
+ "https://packagist.org/packages/se7enxweb/exponential.json": "package-exponential.json",
+ "https://packagist.org/packages/se7enxweb/exponential/stats/all.json?average=daily&from=2025-08-12": "stats-exponential.json",
+ "https://packagist.org/packages/se7enxweb/ezgmaplocation.json": "package-ezgmaplocation.json",
+ "https://packagist.org/packages/se7enxweb/ezgmaplocation/stats/all.json?average=daily&from=2024-01-29": "stats-ezgmaplocation.json"
+}

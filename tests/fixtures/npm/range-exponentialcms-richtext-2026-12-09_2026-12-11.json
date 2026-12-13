@@ -1,0 +1,19 @@
+{
+ "downloads": [
+  {
+   "day": "2026-12-09",
+   "downloads": 425
+  },
+  {
+   "day": "2026-12-10",
+   "downloads": 42
+  },
+  {
+   "day": "2026-12-11",
+   "downloads": 473
+  }
+ ],
+ "end": "2026-12-11",
+ "package": "@exponentialcms/richtext",
+ "start": "2026-12-09"
+}

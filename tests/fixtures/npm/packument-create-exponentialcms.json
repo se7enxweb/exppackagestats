@@ -1,0 +1,26 @@
+{
+ "dist-tags": {
+  "latest": "1.0.1"
+ },
+ "license": "MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later",
+ "name": "create-exponentialcms",
+ "time": {
+  "1.0.1": "2026-12-11T06:30:32.901Z",
+  "created": "2026-12-11T06:20:18.544Z",
+  "modified": "2026-12-11T06:30:33.192Z"
+ },
+ "versions": {
+  "1.0.1": {
+   "dist": {
+    "unpackedSize": 834972
+   },
+   "license": "MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later",
+   "name": "create-exponentialcms",
+   "repository": {
+    "type": "git",
+    "url": "git+https://github.com/se7enxweb/create-exponentialcms.git"
+   },
+   "version": "1.0.1"
+  }
+ }
+}

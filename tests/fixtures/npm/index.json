@@ -1,0 +1,10 @@
+{
+ "https://api.npmjs.org/downloads/point/last-day/@exponentialcms/client": "point-last-day-exponentialcms-client.json",
+ "https://api.npmjs.org/downloads/range/2026-12-09:2026-12-11/@exponentialcms/client": "range-exponentialcms-client-2026-12-09_2026-12-11.json",
+ "https://api.npmjs.org/downloads/range/2026-12-09:2026-12-11/@exponentialcms/richtext": "range-exponentialcms-richtext-2026-12-09_2026-12-11.json",
+ "https://api.npmjs.org/downloads/range/2026-12-11:2026-12-11/create-exponentialcms": "range-create-exponentialcms-2026-12-11_2026-12-11.json",
+ "https://registry.npmjs.org/-/v1/search?text=maintainer%3Ase7enxweb&size=250&from=0": "search.json",
+ "https://registry.npmjs.org/@exponentialcms%2fclient": "packument-exponentialcms-client.json",
+ "https://registry.npmjs.org/@exponentialcms%2frichtext": "packument-exponentialcms-richtext.json",
+ "https://registry.npmjs.org/create-exponentialcms": "packument-create-exponentialcms.json"
+}

@@ -1,0 +1,26 @@
+{
+ "dist-tags": {
+  "latest": "1.0.3"
+ },
+ "license": "MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later",
+ "name": "@exponentialcms/richtext",
+ "time": {
+  "1.0.3": "2026-12-11T06:22:50.105Z",
+  "created": "2026-12-09T19:08:16.051Z",
+  "modified": "2026-12-11T06:22:50.421Z"
+ },
+ "versions": {
+  "1.0.3": {
+   "dist": {
+    "unpackedSize": 424636
+   },
+   "license": "MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later",
+   "name": "@exponentialcms/richtext",
+   "repository": {
+    "type": "git",
+    "url": "git+https://github.com/se7enxweb/exponentialcms-richtext.git"
+   },
+   "version": "1.0.3"
+  }
+ }
+}
