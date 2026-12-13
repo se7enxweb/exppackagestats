@@ -105,7 +105,7 @@ foreach ( $result as $source => $r )
     }
 }
 // the setup wizard's runs: compact the old ones and rebuild the view (nothing is fetched for them)
-if ( !$options['dry-run'] && !$options['source'] )
+if ( !$options['dry-run'] && !$options['source'] && expPackageStatsFunctionCollection::externalView() === null )
 {
     try
     {

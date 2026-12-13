@@ -75,6 +75,11 @@ KeepRunDays=1095
 RebuildSeconds=30
 # Weeks in the sparkline of a version
 SparkWeeks=12
+# The ezsite_data row of an external store's view to show instead of this extension's own store, e.g.
+# expinstaller_runs_view (install.exponential.earth/api/v1/telemetry, extension expinstaller: the one call-in
+# address of every install path). Set: the receiver exppackagestats/wizard answers 410 and refresh.php leaves
+# the own store alone. Empty: this extension's own receiver and store (1.0.1).
+ViewSiteData=
 
 [AlertSettings]
 # refresh.php --check exits 1 when a source has not finished a run cleanly for this many hours

@@ -30,6 +30,13 @@ $answer = function ( int $status, string $error = '' ) {
 };
 
 $method = strtoupper( (string) ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) );
+// Retired when the reports have one call-in address ([WizardSettings] ViewSiteData set): 410 with the address, so
+// nothing is counted in two stores
+if ( expPackageStatsFunctionCollection::externalView() !== null )
+{
+    header( 'Link: <https://install.exponential.earth/api/v1/telemetry>; rel="alternate"' );
+    $answer( 410, 'gone: report to https://install.exponential.earth/api/v1/telemetry (schema https://install.exponential.earth/schema/telemetry.schema.json)' );
+}
 if ( $method === 'OPTIONS' )
 {
     $answer( 204 );

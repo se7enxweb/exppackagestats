@@ -13,8 +13,12 @@ $source = preg_replace( '/\.json$/', '', (string) ( $Params['Source'] ?? '' ) );
 $wizard = $source === 'setup-wizard';
 if ( $wizard )
 {
-    // the setup wizard's runs (expPackageStatsWizardStore): an empty view until the first report
-    $view = ( new expPackageStatsWizardStore() )->loadView();
+    // the install runs: the one store's view when [WizardSettings] ViewSiteData names it, else this extension's own
+    $view = expPackageStatsFunctionCollection::externalView();
+    if ( $view === null )
+    {
+        $view = ( new expPackageStatsWizardStore() )->loadView();
+    }
     if ( !$view )
     {
         $view = expPackageStatsWizard::build( array(), gmdate( 'Y-m-d' ), 0 );

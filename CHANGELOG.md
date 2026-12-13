@@ -2,6 +2,11 @@
 
 ## 1.0.2 (not tagged yet)
 
+- Added: `[WizardSettings] ViewSiteData`: the installations section shows the view an external store keeps in
+  ezsite_data (on exponential.earth `expinstaller_runs_view`, the one store of every install path behind
+  install.exponential.earth/api/v1/telemetry). With it set, this extension's own receiver answers 410 with that
+  address and refresh.php leaves its own store alone, so nothing is counted twice.
+
 - Added: install paths (field `ch`): the setup wizard in the browser, the wizard with kickstart.ini, the kickstarter on
   the command line, the Exponential Installer, the Exponential Basic installer, xne and the CJW multisite installer.
   An installation counts once, in its channel; the page shows the totals and the split per channel.

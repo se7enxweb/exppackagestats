@@ -55,11 +55,34 @@ class expPackageStatsFunctionCollection
         return array( 'result' => $parts ? implode( '-', $parts ) : 'none' );
     }
 
+    /**
+     * The view the installations section shows: from the ezsite_data row [WizardSettings] ViewSiteData names, when set
+     * (the one store of every install path, written by the receiver at install.exponential.earth/api/v1/telemetry:
+     * extension expinstaller, expinstaller_runs_view), else from this extension's own store (1.0.1).
+     */
+    public static function externalView(): ?array
+    {
+        $ini = eZINI::instance( 'exppackagestats.ini' );
+        $name = $ini->hasVariable( 'WizardSettings', 'ViewSiteData' ) ? trim( (string) $ini->variable( 'WizardSettings', 'ViewSiteData' ) ) : '';
+        if ( $name === '' )
+        {
+            return null;
+        }
+        $row = eZSiteData::fetchByName( $name );
+        $data = $row instanceof eZSiteData ? json_decode( (string) $row->attribute( 'value' ), true ) : null;
+        return is_array( $data ) ? $data : array();
+    }
+
     public function fetchWizard()
     {
         $view = null;
         try
         {
+            $external = self::externalView();
+            if ( $external !== null )
+            {
+                return array( 'result' => self::decorateWizard( $external ?: expPackageStatsWizard::build( array(), gmdate( 'Y-m-d' ), 0 ) ) );
+            }
             $store = new expPackageStatsWizardStore();
             // reports came in since the last build: build now (at most every RebuildSeconds)
             if ( $store->ready() )
@@ -79,6 +102,11 @@ class expPackageStatsFunctionCollection
     {
         try
         {
+            $external = self::externalView();
+            if ( $external !== null )
+            {
+                return array( 'result' => 'w' . (int) ( $external['built_at'] ?? 0 ) );
+            }
             $store = new expPackageStatsWizardStore();
             if ( $store->ready() )
             {
