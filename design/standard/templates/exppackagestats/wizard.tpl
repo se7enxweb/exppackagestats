@@ -6,9 +6,16 @@
      wizard     fetch( 'exppackagestats', 'wizard' )
      json_url   the public JSON, e.g. '/download/statistics/setup-wizard.json' (the chart reads it)
      tz_label   shown after times, e.g. 'PT'; default ''
+     base_url   the page's URL alias, for the scope toggle (view parameter /(figures)/public); default '' (no toggle)
    Styles: stylesheets/exppackagestats.css (pks-wz-*); behaviour: javascript/exppackagestats.js (the chart). *}
 {if is_unset( $tz_label )}{def $tz_label=''}{/if}
+{if is_unset( $base_url )}{def $base_url=''}{/if}
+{def $wz_all=and( is_set( $wizard.includes_internal ), $wizard.includes_internal )
+     $wz_public=and( is_set( $wizard.scope ), $wizard.scope|eq( 'public' ) )}
 <div class="pks pks-wz" data-pks="setup-wizard" data-pks-wizard data-pks-json="{$json_url|wash}" data-pks-unit="runs">
+{if or( $wz_all, $wz_public )}
+    <p class="pks-updated pks-wz-scope" role="status">{if $wz_public}<strong>Public figures only</strong>, without 7x internal test runs.{if $base_url} <a href={concat( $base_url, '#setup-wizard' )|ezurl}>Include 7x internal test runs</a>{/if}{else}<strong>Including 7x internal test runs</strong> ({$wizard.internal.runs_f} of the {$wizard.totals.runs_f} runs).{if $base_url} <a href={concat( $base_url, '/(figures)/public#setup-wizard' )|ezurl}>Show public figures only</a>{/if}{/if}</p>
+{/if}
 {if $wizard.available|not}
     <ul class="pks-tiles">
         <li class="pks-tile pks-tile-total"><p class="pks-tile-label">Installations</p><p class="pks-tile-value">0</p><p class="pks-chg">no data yet</p></li>
@@ -16,21 +23,21 @@
         <li class="pks-tile"><p class="pks-tile-label">Requirements checks only</p><p class="pks-tile-value">0</p><p class="pks-chg">no data yet</p></li>
         <li class="pks-tile"><p class="pks-tile-label">Runs, every install path</p><p class="pks-tile-value">0</p><p class="pks-chg">no data yet</p></li>
     </ul>
-    <p class="pks-updated" role="status">No data yet: installations report from Exponential 6.0.15 on, and their runs appear here once the first reports arrive.</p>
+    <p class="pks-updated" role="status">No public installations reported yet: installations report from Exponential 6.0.15 on, and their runs appear here once the first reports arrive.</p>
     {if and( is_set( $wizard.internal.runs ), $wizard.internal.runs|gt( 0 ) )}
-    <p class="pks-updated pks-wz-internal">Our own automation (demo rebuilds, tests, continuous integration) is counted on its own line: {$wizard.internal.installs_f} installations in {$wizard.internal.runs_f} runs.</p>
+    <p class="pks-updated pks-wz-internal"><strong>Internal test runs (7x):</strong> {$wizard.internal.installs_f} installations in {$wizard.internal.runs_f} runs{if and( is_set( $wizard.upgrades.internal_ok ), $wizard.upgrades.internal_ok|gt( 0 ) )}, and {$wizard.upgrades.internal_ok_f} upgrades{/if}. Demo rebuilds, tests and continuous integration; never in the public figures.</p>
     {/if}
 {else}
     <ul class="pks-tiles">
         <li class="pks-tile pks-tile-total">
             <p class="pks-tile-label">Installations</p>
             <p class="pks-tile-value">{$wizard.totals.installs_f}</p>
-            <p class="pks-chg">{$wizard.totals.new_f} new, {$wizard.totals.reinstall_f} re-installations, every install path</p>
+            <p class="pks-chg">{$wizard.totals.new_f} new, {$wizard.totals.reinstall_f} re-installations, every install path, finished without errors; {$wizard.totals.failed_f} runs ended with errors</p>
         </li>
         <li class="pks-tile">
             <p class="pks-tile-label">Setup wizard runs</p>
             <p class="pks-tile-value">{$wizard.wizard.runs_f}</p>
-            <p class="pks-chg">in the browser, {$wizard.wizard.installs_f} of them installed</p>
+            <p class="pks-chg">in the browser: {$wizard.wizard.installs_f} installed without errors, {$wizard.wizard.failed_f} with errors</p>
         </li>
         <li class="pks-tile">
             <p class="pks-tile-label">Requirements checks only</p>
@@ -43,6 +50,8 @@
             <p class="pks-chg">{$wizard.totals.incomplete_f} left after the checks, {$wizard.totals.failed_f} failed</p>
         </li>
     </ul>
+
+    <p class="pks-updated pks-wz-outcome">Runs, every install path{if $wz_all}, including 7x internal test runs{/if}: <strong>{$wizard.totals.runs_f}</strong>. Finished without errors: {$wizard.totals.installs_f}; with errors: {$wizard.totals.failed_f}; requirements checks only: {$wizard.totals.check_f}; not finished: {$wizard.totals.incomplete_f}.</p>
 
     <div class="pks-share">
         <p class="pks-share-title">How the {$wizard.totals.runs_f} runs ended</p>
@@ -87,7 +96,9 @@
         </table>
     </div>
 
-    <p class="pks-updated pks-wz-internal">Our own automation (demo rebuilds, tests, continuous integration) is counted on its own line and is not in the figures above: {$wizard.internal.installs_f} installations in {$wizard.internal.runs_f} runs.</p>
+    {if and( is_set( $wizard.internal.runs ), $wizard.internal.runs|gt( 0 ) )}
+    <p class="pks-updated pks-wz-internal"><strong>Internal test runs (7x):</strong> {$wizard.internal.installs_f} installations without errors, {$wizard.internal.failed_f} with errors, in {$wizard.internal.runs_f} runs. Demo rebuilds, tests and continuous integration; {if $wz_all}included in the figures above{else}not in the figures above{/if}.</p>
+    {/if}
 
     <figure class="pks-chart">
         <div class="pks-chart-bar">
@@ -176,3 +187,4 @@
     <p class="pks-updated">Updated <time datetime="{$wizard.built_at|datetime( 'custom', '%Y-%m-%dT%H:%i' )}">{$wizard.built_at|datetime( 'custom', '%Y-%m-%d %H:%i' )}{if $tz_label|ne( '' )} {$tz_label|wash}{/if}</time>{if $wizard.last_report|gt( 0 )}, last report <time datetime="{$wizard.last_report|datetime( 'custom', '%Y-%m-%dT%H:%i' )}">{$wizard.last_report|datetime( 'custom', '%Y-%m-%d %H:%i' )}{if $tz_label|ne( '' )} {$tz_label|wash}{/if}</time>{/if}; {$wizard.totals.confirmed_both_f} of the browser wizard's runs were confirmed by both its server and its browser; a command-line run confirms its start and its result.</p>
 {/if}
 </div>
+{undef $wz_all $wz_public}

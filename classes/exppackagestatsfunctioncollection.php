@@ -73,15 +73,22 @@ class expPackageStatsFunctionCollection
         return is_array( $data ) ? $data : array();
     }
 
-    public function fetchWizard()
+    public function fetchWizard( $scope = '' )
     {
         $view = null;
+        $public = $scope === 'public';
         try
         {
             $external = self::externalView();
             if ( $external !== null )
             {
-                return array( 'result' => self::decorateWizard( $external ?: expPackageStatsWizard::build( array(), gmdate( 'Y-m-d' ), 0 ) ) );
+                $view = $external ?: expPackageStatsWizard::build( array(), gmdate( 'Y-m-d' ), 0 );
+                if ( !$public )
+                {
+                    $view = self::withInternal( $view );
+                }
+                $view['scope'] = $public ? 'public' : 'all';
+                return array( 'result' => self::decorateWizard( $view ) );
             }
             $store = new expPackageStatsWizardStore();
             // reports came in since the last build: build now (at most every RebuildSeconds)
@@ -118,6 +125,50 @@ class expPackageStatsFunctionCollection
         {
             return array( 'result' => 'w0' );
         }
+    }
+
+    /**
+     * The external view with our own automation counted in (scope all): built again from the receiver's rows with
+     * the internal flag ignored, by the receiver's own builder (expInstallerRuns of the extension expinstaller).
+     * Without that builder, or with no internal runs, the public view is returned unchanged. The upgrades and the
+     * internal line stay as the receiver built them; 'includes_internal' tells the template to label the figures.
+     */
+    public static function withInternal( array $view ): array
+    {
+        $internal = $view['internal'] ?? array();
+        if ( (int) ( $internal['runs'] ?? 0 ) <= 0 || !class_exists( 'expInstallerRuns' ) )
+        {
+            return $view;
+        }
+        try
+        {
+            $db = eZDB::instance();
+            $runs = $db->arrayQuery( 'SELECT day, version, kind, max_step, outcome, via, channel, internal FROM expinstaller_run' );
+            $daily = $db->arrayQuery( 'SELECT day, version, channel, internal, class, runs, both_ FROM expinstaller_run_day' );
+            if ( !is_array( $runs ) || !is_array( $daily ) )
+            {
+                return $view;
+            }
+            $counts = expInstallerRuns::counts( $runs, $daily );
+            foreach ( $counts as $i => $c )
+            {
+                $counts[$i]['internal'] = 0;
+            }
+            $all = expInstallerRuns::build( $counts, gmdate( 'Y-m-d' ), time(), (int) ( $view['last_report'] ?? 0 ) );
+        }
+        catch ( Throwable $e )
+        {
+            eZDebug::writeError( 'figures with our own automation not built: ' . $e->getMessage(), __METHOD__ );
+            return $view;
+        }
+        $all['upgrades'] = $view['upgrades'] ?? null;
+        if ( $all['upgrades'] === null )
+        {
+            unset( $all['upgrades'] );
+        }
+        $all['internal'] = $internal;
+        $all['includes_internal'] = true;
+        return $all;
     }
 
     /** The setup wizard view with formatted numbers (suffix _f) and shares of the runs (pct_*). */

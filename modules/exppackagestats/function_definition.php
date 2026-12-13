@@ -34,7 +34,8 @@ $FunctionList['wizard'] = array(
     'operation_types' => array( 'read' ),
     'call_method' => array( 'class' => 'expPackageStatsFunctionCollection', 'method' => 'fetchWizard' ),
     'parameter_type' => 'standard',
-    'parameters' => array(),
+    // scope: '' or 'all' (default) counts our own automation in the figures too, 'public' leaves it out
+    'parameters' => array( array( 'name' => 'scope', 'type' => 'string', 'required' => false, 'default' => '' ) ),
 );
 $FunctionList['wizard_stamp'] = array(
     'name' => 'wizard_stamp',

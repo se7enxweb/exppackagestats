@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.4 (2026-12-13)
+
+- Updated: the installations figures count our own automation too, labeled "Including 7x internal test runs"; the
+  fetch `wizard` takes `scope` (`all`, the default, or `public` for the public figures only), and the template a
+  `base_url` for the toggle between both (view parameter `/(figures)/public`). Built from the receiver's rows with
+  expInstallerRuns when the view comes from `ViewSiteData`; without it the public view is shown.
+- Updated: every tile and the runs line show how the runs ended: finished without errors, with errors, requirements
+  checks only and not finished.
+- Updated: our own automation shows as a labeled line, "Internal test runs (7x)", with its upgrades, and the empty
+  state says "No public installations reported yet" when only internal runs came in.
+
 ## 1.0.3 (2026-12-13)
 
 - Updated: a run that only reported its start (a command line run that never sent its result) counts as left, not as
