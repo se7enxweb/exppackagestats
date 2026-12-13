@@ -12,10 +12,7 @@
 $source = preg_replace( '/\.json$/', '', (string) ( $Params['Source'] ?? '' ) );
 $view = in_array( $source, expPackageStatsRefresher::SOURCES, true ) ? expPackageStatsStore::instance()->loadView( $source ) : null;
 
-while ( ob_get_level() > 0 )
-{
-    ob_end_clean();
-}
+// no ob_end_clean() here: under Velocity the engine's own output buffer must stay; cleanExit() sends what was echoed
 header( 'Content-Type: application/json; charset=utf-8' );
 header( 'X-Content-Type-Options: nosniff' );
 header( 'Access-Control-Allow-Origin: *' );
