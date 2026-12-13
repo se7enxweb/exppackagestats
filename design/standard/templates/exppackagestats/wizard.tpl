@@ -15,7 +15,7 @@
         <li class="pks-tile"><p class="pks-tile-label">Requirements checks only</p><p class="pks-tile-value">0</p><p class="pks-chg">no data yet</p></li>
         <li class="pks-tile"><p class="pks-tile-label">Versions</p><p class="pks-tile-value">0</p><p class="pks-chg">no data yet</p></li>
     </ul>
-    <p class="pks-updated" role="status">No data yet: the first setup wizards that report will appear here within a minute.</p>
+    <p class="pks-updated" role="status">No data yet: setup wizards report from Exponential 6.0.15 on, and their runs appear here once the first reports arrive.</p>
 {else}
     <ul class="pks-tiles">
         <li class="pks-tile pks-tile-total">
