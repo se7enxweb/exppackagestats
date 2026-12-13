@@ -17,6 +17,9 @@
         <li class="pks-tile"><p class="pks-tile-label">Runs, every install path</p><p class="pks-tile-value">0</p><p class="pks-chg">no data yet</p></li>
     </ul>
     <p class="pks-updated" role="status">No data yet: installations report from Exponential 6.0.15 on, and their runs appear here once the first reports arrive.</p>
+    {if and( is_set( $wizard.internal.runs ), $wizard.internal.runs|gt( 0 ) )}
+    <p class="pks-updated pks-wz-internal">Our own automation (demo rebuilds, tests, continuous integration) is counted on its own line: {$wizard.internal.installs_f} installations in {$wizard.internal.runs_f} runs.</p>
+    {/if}
 {else}
     <ul class="pks-tiles">
         <li class="pks-tile pks-tile-total">
