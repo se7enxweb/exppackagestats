@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.2 (not tagged yet)
+
+- Added: install paths (field `ch`): the setup wizard in the browser, the wizard with kickstart.ini, the kickstarter on
+  the command line, the Exponential Installer, the Exponential Basic installer, xne and the CJW multisite installer.
+  An installation counts once, in its channel; the page shows the totals and the split per channel.
+- Added: our own automation (field `int=1`, set where `EXP_TELEMETRY_CHANNEL_INTERNAL=1`) is counted on its own line
+  and never in the public figures. Never decided by address.
+- Added: upgrades (field `t=upgrade` with `from`): their own tables, a from/to version table per month on the page
+  and in the JSON; never counted as installations.
+- Added: events `start` and `auto.<Step>` (a step passed without a page: kickstart.ini, the command line); at most 24
+  events per report.
+- Updated: per-run records are kept 3 years (`[WizardSettings] KeepRunDays=1095`, extendable), then folded into daily
+  (installs) and monthly (upgrades) totals. The public JSON has aggregates only.
+- Updated: the 1.0.1 tables are upgraded in place (`wizard.php --create-tables`, or the next `refresh.php`): new
+  columns, the then empty daily table replaced by one with a channel.
+
 ## 1.0.1 (2026-12-13)
 
 - Added: setup wizard reports: the receiver `exppackagestats/wizard` for the anonymous reports of the Exponential

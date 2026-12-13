@@ -136,6 +136,28 @@ class expPackageStatsFunctionCollection
         {
             $view['versions'][$i] = $f( $row );
         }
+        foreach ( $view['channels'] ?? array() as $i => $row )
+        {
+            $row = $f( $row );
+            $row['month_installs_f'] = number_format( (int) ( $row['month_installs'] ?? 0 ), 0, '.', $separator );
+            $row['share_installs'] = ( $view['totals']['installs'] ?? 0 ) > 0 ? (int) round( (int) $row['installs'] * 100 / (int) $view['totals']['installs'] ) : 0;
+            $view['channels'][$i] = $row;
+        }
+        $view['wizard'] = $f( $view['wizard'] ?? array( 'runs' => 0, 'installs' => 0, 'new' => 0, 'reinstall' => 0, 'check' => 0, 'failed' => 0, 'incomplete' => 0 ) );
+        $empty = array( 'runs' => 0, 'installs' => 0, 'new' => 0, 'reinstall' => 0, 'check' => 0, 'failed' => 0, 'incomplete' => 0 );
+        $view['internal'] = $f( $view['internal'] ?? $empty );
+        $up = $view['upgrades'] ?? array( 'rows' => array(), 'total_ok' => 0, 'total_failed' => 0, 'internal_ok' => 0 );
+        foreach ( array( 'total_ok', 'total_failed', 'internal_ok' ) as $k )
+        {
+            $up[$k . '_f'] = number_format( (int) ( $up[$k] ?? 0 ), 0, '.', $separator );
+        }
+        foreach ( $up['rows'] as $i => $row )
+        {
+            $up['rows'][$i]['ok_f'] = number_format( (int) $row['ok'], 0, '.', $separator );
+            $up['rows'][$i]['failed_f'] = number_format( (int) $row['failed'], 0, '.', $separator );
+        }
+        $up['available'] = count( $up['rows'] ) > 0;
+        $view['upgrades'] = $up;
         unset( $view['series'], $view['series_installs'] );
         return $view;
     }

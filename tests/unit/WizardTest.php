@@ -50,10 +50,85 @@ class WizardTest extends TestCase
             'unknown step' => array( array( 'e' => 'view.Hack' ) ),
             'unknown result' => array( array( 'e' => 'result.maybe' ) ),
             'no events' => array( array( 'e' => '' ) ),
-            'too many events' => array( array( 'e' => implode( ',', array_fill( 0, 9, 'view.Welcome' ) ) ) ),
+            'too many events' => array( array( 'e' => implode( ',', array_fill( 0, 25, 'view.Welcome' ) ) ) ),
             'array instead of string' => array( array( 'r' => array( 'x' ) ) ),
             'too long' => array( array( 'v' => str_repeat( '6', 40 ) ) ),
         );
+    }
+
+    public function testChannelsAndEvents(): void
+    {
+        $r = expPackageStatsWizard::validate( $this->post() );
+        $this->assertSame( 'wizard', $r['channel'], 'no ch: a setup wizard report' );
+        $cli = expPackageStatsWizard::validate( $this->post( array( 'ch' => 'cli', 'e' => 'start' ) ) );
+        $this->assertSame( 'cli', $cli['channel'] );
+        $this->assertSame( array( array( 'start', '' ) ), $cli['events'] );
+        $all = implode( ',', array_map( function ( $s ) { return 'auto.' . $s; }, array_keys( expPackageStatsWizard::STEPS ) ) ) . ',result.success';
+        $end = expPackageStatsWizard::validate( $this->post( array( 'ch' => 'kickstart', 'e' => $all ) ) );
+        $this->assertNotNull( $end, 'every step passed without a page, in one report' );
+        $d = expPackageStatsWizard::delta( $end );
+        $this->assertSame( 0, $d['viewed'], 'auto steps are never counted as shown' );
+        $this->assertSame( ( 1 << 18 ) - 1, $d['auto'] );
+        $this->assertSame( 'success', $d['outcome'] );
+        $this->assertNull( expPackageStatsWizard::validate( $this->post( array( 'ch' => 'ftp' ) ) ) );
+    }
+
+    public function testInstallsCountOnceAndSplitByChannel(): void
+    {
+        $runs = array(
+            array( 'day' => '2026-12-12', 'version' => '6.0.15', 'kind' => 'new', 'max_step' => 18, 'outcome' => 'success', 'via' => 3, 'channel' => 'wizard' ),
+            array( 'day' => '2026-12-12', 'version' => '6.0.15', 'kind' => 'new', 'max_step' => 18, 'outcome' => 'success', 'via' => 1, 'channel' => 'cli' ),
+            array( 'day' => '2026-12-12', 'version' => '6.0.15', 'kind' => 'reinstall', 'max_step' => 18, 'outcome' => 'success', 'via' => 3, 'channel' => 'kickstart' ),
+            array( 'day' => '2026-12-12', 'version' => '6.0.15', 'kind' => '', 'max_step' => 2, 'outcome' => '', 'via' => 3, 'channel' => 'wizard' ),
+        );
+        $view = expPackageStatsWizard::build( expPackageStatsWizard::counts( $runs ), '2026-12-12', 1000 );
+        $this->assertSame( 3, $view['totals']['installs'] );
+        $this->assertSame( 4, $view['totals']['runs'] );
+        $by = array_column( $view['channels'], null, 'channel' );
+        $this->assertSame( array( 'wizard', 'kickstart', 'cli', 'installer', 'basic', 'xne', 'cjw' ), array_keys( $by ) );
+        $this->assertSame( 1, $by['wizard']['installs'] );
+        $this->assertSame( 2, $by['wizard']['runs'] );
+        $this->assertSame( 1, $by['cli']['installs'] );
+        $this->assertSame( 1, $by['kickstart']['reinstall'] );
+        $this->assertSame( 0, $by['xne']['runs'] );
+        $this->assertSame( 2, $view['wizard']['runs'] );
+        $this->assertSame( 3, array_sum( array_column( $view['channels'], 'installs' ) ), 'the channels add up to the total' );
+    }
+
+    public function testInternalRunsHaveTheirOwnLine(): void
+    {
+        $this->assertSame( 1, expPackageStatsWizard::validate( $this->post( array( 'int' => '1' ) ) )['internal'] );
+        $this->assertSame( 0, expPackageStatsWizard::validate( $this->post() )['internal'] );
+        $this->assertNull( expPackageStatsWizard::validate( $this->post( array( 'int' => 'yes' ) ) ) );
+        $runs = array(
+            array( 'day' => '2026-12-12', 'version' => '6.0.15', 'kind' => 'new', 'max_step' => 18, 'outcome' => 'success', 'via' => 1, 'channel' => 'cli', 'internal' => 1 ),
+            array( 'day' => '2026-12-12', 'version' => '6.0.15', 'kind' => 'new', 'max_step' => 18, 'outcome' => 'success', 'via' => 3, 'channel' => 'wizard', 'internal' => 0 ),
+        );
+        $view = expPackageStatsWizard::build( expPackageStatsWizard::counts( $runs ), '2026-12-12', 1000 );
+        $this->assertSame( 1, $view['totals']['installs'], 'internal installs are not public installs' );
+        $this->assertSame( 1, $view['internal']['installs'] );
+        $this->assertSame( 0, array_column( $view['channels'], null, 'channel' )['cli']['installs'] );
+        $this->assertSame( 1, array_sum( $view['series_installs']['d'] ) );
+    }
+
+    public function testUpgradesAreNeverInstalls(): void
+    {
+        $up = expPackageStatsWizard::validate( $this->post( array( 't' => 'upgrade', 'from' => '6.0.14', 'v' => '6.0.15', 'ch' => 'xne', 'e' => 'start,result.success' ) ) );
+        $this->assertSame( 'upgrade', $up['type'] );
+        $this->assertSame( '6.0.14', $up['from'] );
+        $this->assertNull( expPackageStatsWizard::validate( $this->post( array( 't' => 'upgrade', 'from' => 'x', 'e' => 'start' ) ) ), 'from is required' );
+        $this->assertNull( expPackageStatsWizard::validate( $this->post( array( 't' => 'upgrade', 'from' => '6.0.14', 'e' => 'view.Welcome' ) ) ), 'no wizard steps in an upgrade' );
+        $u = expPackageStatsWizard::upgrades( array(
+            array( 'day' => '2026-12-12', 'from_version' => '6.0.14', 'to_version' => '6.0.15', 'channel' => 'xne', 'internal' => 0, 'outcome' => 'success' ),
+            array( 'day' => '2026-12-13', 'from_version' => '6.0.14', 'to_version' => '6.0.15', 'channel' => 'xne', 'internal' => 0, 'outcome' => 'failure' ),
+            array( 'day' => '2026-12-13', 'from_version' => '6.0.14', 'to_version' => '6.0.15', 'channel' => 'xne', 'internal' => 0, 'outcome' => '' ),
+            array( 'day' => '2026-12-13', 'from_version' => '6.0.14', 'to_version' => '6.0.15', 'channel' => 'cli', 'internal' => 1, 'outcome' => 'success' ),
+        ), array( array( 'month' => '2023-01', 'from_version' => '6.0.1', 'to_version' => '6.0.2', 'channel' => 'cli', 'internal' => 0, 'ok' => 4, 'failed' => 1 ) ) );
+        $this->assertSame( 5, $u['total_ok'] );
+        $this->assertSame( 2, $u['total_failed'] );
+        $this->assertSame( 1, $u['internal_ok'] );
+        $this->assertSame( '2026-12', $u['rows'][0]['month'] );
+        $this->assertSame( 1, $u['rows'][0]['ok'] );
     }
 
     public function testDeltaAndClassify(): void

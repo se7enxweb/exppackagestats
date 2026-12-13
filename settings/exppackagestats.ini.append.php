@@ -68,8 +68,9 @@ MaxBodyBytes=1024
 NewRunsPerMinute=60
 ReportsPerMinute=600
 MaxEventsPerRun=400
-# Runs older than this are compacted into daily counts per version and class, then deleted
-KeepRunDays=90
+# Per-run records are kept this many days, then folded into daily (installs) and monthly (upgrades) totals and
+# deleted: 1095 = 3 years (owner, 2026-12-13); extend to 1825 to 4383 for 5 to 12 years
+KeepRunDays=1095
 # The view is rebuilt after reports at most every this many seconds (and by refresh.php)
 RebuildSeconds=30
 # Weeks in the sparkline of a version

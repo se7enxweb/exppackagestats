@@ -77,10 +77,14 @@ those reports:
   counts once (and the page shows how many were confirmed by both).
 - **Limits**: new runs per minute, reports per minute and reports per run, counted from the stored rows (no address
   needed, shared by every node).
+- **Channels** (`ch`): `wizard`, `kickstart`, `cli`, `installer`, `basic`, `xne`, `cjw`; `int=1` marks our own
+  automation (its own line, never public totals); `t=upgrade` with `from` reports an upgrade (counted per month,
+  from and to version, never as an installation). Events also `start` and `auto.<Step>`.
+- **Retention**: per-run rows for `KeepRunDays` (1095, 3 years; up to 12 years), then daily and monthly totals.
 - **Classes**: an installation (new or re-installation: the wizard reached its last page), failed, requirements check
   only (only Welcome, SystemCheck, SystemFinetune) or left after the checks.
-- **Storage**: tables `exppackagestats_wizard_run` and `exppackagestats_wizard_daily` (`sql/<engine>/wizard.sql`,
-  MySQL/MariaDB, PostgreSQL, SQLite). Runs older than `KeepRunDays` are compacted into daily counts.
+- **Storage**: tables `exppackagestats_wizard_run`, `exppackagestats_wizard_day`, `exppackagestats_upgrade_run` and
+  `exppackagestats_upgrade_month` (`sql/<engine>/wizard.sql`, MySQL/MariaDB, PostgreSQL, SQLite).
 
 ```bash
 php extension/exppackagestats/bin/php/wizard.php --create-tables   # once (refresh.php also creates them when missing)

@@ -309,3 +309,6 @@ th[aria-sort="descending"] .pks-sort::after { content: " \2193"; opacity: 1; }
 .pks-wz-incomplete { background: var(--pks-wz-incomplete); }
 .pks-wz-failed { background: var(--pks-wz-failed); }
 .pks-wz-table .pks-name { color: var(--pks-ink); font-weight: 700; }
+.pks-wz .pks-wz-channels { margin-bottom: 1.25rem; }
+.pks-wz .pks-wz-h { margin: 1.5rem 0 0.75rem; color: var(--pks-ink); font-size: 1.05rem; }
+.pks-wz .pks-wz-internal { margin: 0 0 1.25rem; }

@@ -1,5 +1,6 @@
-{* The setup wizard's runs: installations (new and re-installations), every run, requirements checks only, the chart
-   of runs per day and the table per version. The figures come from the wizard's anonymous reports
+{* Installations and setup runs: installations (new and re-installations) over every install path, every run, the
+   browser wizard's runs and requirements checks only, the install paths (channels: wizard, kickstart, cli, api), the
+   chart of runs per day and the table per version. The figures come from the anonymous reports
    (expPackageStatsWizardStore); nothing about a sender is kept.
    Parameters:
      wizard     fetch( 'exppackagestats', 'wizard' )
@@ -13,25 +14,25 @@
         <li class="pks-tile pks-tile-total"><p class="pks-tile-label">Installations</p><p class="pks-tile-value">0</p><p class="pks-chg">no data yet</p></li>
         <li class="pks-tile"><p class="pks-tile-label">Setup wizard runs</p><p class="pks-tile-value">0</p><p class="pks-chg">no data yet</p></li>
         <li class="pks-tile"><p class="pks-tile-label">Requirements checks only</p><p class="pks-tile-value">0</p><p class="pks-chg">no data yet</p></li>
-        <li class="pks-tile"><p class="pks-tile-label">Versions</p><p class="pks-tile-value">0</p><p class="pks-chg">no data yet</p></li>
+        <li class="pks-tile"><p class="pks-tile-label">Runs, every install path</p><p class="pks-tile-value">0</p><p class="pks-chg">no data yet</p></li>
     </ul>
-    <p class="pks-updated" role="status">No data yet: setup wizards report from Exponential 6.0.15 on, and their runs appear here once the first reports arrive.</p>
+    <p class="pks-updated" role="status">No data yet: installations report from Exponential 6.0.15 on, and their runs appear here once the first reports arrive.</p>
 {else}
     <ul class="pks-tiles">
         <li class="pks-tile pks-tile-total">
             <p class="pks-tile-label">Installations</p>
             <p class="pks-tile-value">{$wizard.totals.installs_f}</p>
-            <p class="pks-chg">{$wizard.totals.new_f} new, {$wizard.totals.reinstall_f} re-installations</p>
+            <p class="pks-chg">{$wizard.totals.new_f} new, {$wizard.totals.reinstall_f} re-installations, every install path</p>
         </li>
         <li class="pks-tile">
             <p class="pks-tile-label">Setup wizard runs</p>
-            <p class="pks-tile-value">{$wizard.totals.runs_f}</p>
-            <p class="pks-chg pks-chg-{$wizard.change_runs.dir}"><span class="pks-chg-mark" aria-hidden="true"></span>{$wizard.month.runs_f} in the last 30 days</p>
+            <p class="pks-tile-value">{$wizard.wizard.runs_f}</p>
+            <p class="pks-chg">in the browser, {$wizard.wizard.installs_f} of them installed</p>
         </li>
         <li class="pks-tile">
             <p class="pks-tile-label">Requirements checks only</p>
             <p class="pks-tile-value">{$wizard.totals.check_f}</p>
-            <p class="pks-chg">{$wizard.totals.pct_check}% of the runs: only the first pages</p>
+            <p class="pks-chg">only the first pages or checks, no installation</p>
         </li>
         <li class="pks-tile">
             <p class="pks-tile-label">Left or failed</p>
@@ -53,9 +54,41 @@
         </ul>
     </div>
 
+    <div class="pks-wrap">
+        <table class="pks-table pks-wz-table pks-wz-channels">
+            <caption class="pks-sr">Installations and runs per install path</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Install path</th>
+                    <th scope="col" class="pks-num">Installations</th>
+                    <th scope="col" class="pks-num">New</th>
+                    <th scope="col" class="pks-num">Re-installations</th>
+                    <th scope="col" class="pks-num">Runs</th>
+                    <th scope="col" class="pks-num">Installs, 30 days</th>
+                    <th scope="col" class="pks-num">Share of installs</th>
+                </tr>
+            </thead>
+            <tbody>
+            {foreach $wizard.channels as $row}
+                <tr class="pks-row">
+                    <th scope="row" class="pks-pkg"><span class="pks-name">{$row.label|wash}</span></th>
+                    <td class="pks-num pks-total" data-label="Installations">{$row.installs_f}</td>
+                    <td class="pks-num" data-label="New">{$row.new_f}</td>
+                    <td class="pks-num" data-label="Re-installations">{$row.reinstall_f}</td>
+                    <td class="pks-num" data-label="Runs">{$row.runs_f}</td>
+                    <td class="pks-num" data-label="Installs, 30 days">{$row.month_installs_f}</td>
+                    <td class="pks-num" data-label="Share of installs">{$row.share_installs}%</td>
+                </tr>
+            {/foreach}
+            </tbody>
+        </table>
+    </div>
+
+    <p class="pks-updated pks-wz-internal">Our own automation (demo rebuilds, tests, continuous integration) is counted on its own line and is not in the figures above: {$wizard.internal.installs_f} installations in {$wizard.internal.runs_f} runs.</p>
+
     <figure class="pks-chart">
         <div class="pks-chart-bar">
-            <figcaption class="pks-chart-title">Setup wizard runs per day, every version</figcaption>
+            <figcaption class="pks-chart-title">Runs per day, every install path and version</figcaption>
             <div class="pks-controls" data-pks-controls hidden>
                 <div class="pks-seg" role="group" aria-label="Series">
                     <button type="button" data-pks-series="daily" aria-pressed="true">Runs</button><button type="button" data-pks-series="daily_installs">Installations</button>
@@ -103,6 +136,40 @@
         </table>
     </div>
 
-    <p class="pks-updated">Updated <time datetime="{$wizard.built_at|datetime( 'custom', '%Y-%m-%dT%H:%i' )}">{$wizard.built_at|datetime( 'custom', '%Y-%m-%d %H:%i' )}{if $tz_label|ne( '' )} {$tz_label|wash}{/if}</time>{if $wizard.last_report|gt( 0 )}, last report <time datetime="{$wizard.last_report|datetime( 'custom', '%Y-%m-%dT%H:%i' )}">{$wizard.last_report|datetime( 'custom', '%Y-%m-%d %H:%i' )}{if $tz_label|ne( '' )} {$tz_label|wash}{/if}</time>{/if}; {$wizard.totals.confirmed_both_f} of the runs were confirmed by both the wizard's server and its browser.</p>
+    <h3 class="pks-wz-h">Upgrades, from and to version</h3>
+    {if $wizard.upgrades.available}
+    <div class="pks-wrap">
+        <table class="pks-table pks-wz-table pks-wz-upgrades">
+            <caption class="pks-sr">Upgrades per month, from and to version</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Month</th>
+                    <th scope="col">From</th>
+                    <th scope="col">To</th>
+                    <th scope="col">By</th>
+                    <th scope="col" class="pks-num">Upgraded</th>
+                    <th scope="col" class="pks-num">Failed</th>
+                </tr>
+            </thead>
+            <tbody>
+            {foreach $wizard.upgrades.rows as $row max 36}
+                <tr class="pks-row">
+                    <th scope="row" class="pks-pkg"><span class="pks-name">{$row.month|wash}</span></th>
+                    <td data-label="From">{$row.from|wash}</td>
+                    <td data-label="To">{$row.to|wash}</td>
+                    <td data-label="By">{$row.label|wash}</td>
+                    <td class="pks-num pks-total" data-label="Upgraded">{$row.ok_f}</td>
+                    <td class="pks-num" data-label="Failed">{$row.failed_f}</td>
+                </tr>
+            {/foreach}
+            </tbody>
+        </table>
+    </div>
+    <p class="pks-updated">{$wizard.upgrades.total_ok_f} upgrades, {$wizard.upgrades.total_failed_f} failed; never counted as installations. Our own automation: {$wizard.upgrades.internal_ok_f} more, not in this table.</p>
+    {else}
+    <p class="pks-updated">No upgrades reported yet. Upgrades are counted on their own, never as installations.</p>
+    {/if}
+
+    <p class="pks-updated">Updated <time datetime="{$wizard.built_at|datetime( 'custom', '%Y-%m-%dT%H:%i' )}">{$wizard.built_at|datetime( 'custom', '%Y-%m-%d %H:%i' )}{if $tz_label|ne( '' )} {$tz_label|wash}{/if}</time>{if $wizard.last_report|gt( 0 )}, last report <time datetime="{$wizard.last_report|datetime( 'custom', '%Y-%m-%dT%H:%i' )}">{$wizard.last_report|datetime( 'custom', '%Y-%m-%d %H:%i' )}{if $tz_label|ne( '' )} {$tz_label|wash}{/if}</time>{/if}; {$wizard.totals.confirmed_both_f} of the browser wizard's runs were confirmed by both its server and its browser; a command-line run confirms its start and its result.</p>
 {/if}
 </div>
