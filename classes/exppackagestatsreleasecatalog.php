@@ -241,6 +241,9 @@ class expPackageStatsReleaseCatalog
             'time' => $time,
             'php' => (string) ( $require['php'] ?? '' ),
             'synergy' => (string) ( $require['se7enxweb/synergy'] ?? '' ),
+            // what a line is built on, for the matrix: the DXP metapackage and Legacy Bridge (the Exponential 6 kernel)
+            'dxp' => (string) ( $require['se7enxweb/exponential-platform-dxp'] ?? '' ),
+            'bridge' => (string) ( $require['se7enxweb/legacy-bridge'] ?? '' ),
             'reference' => (string) ( $v['source']['reference'] ?? '' ),
             'command' => $command,
             'release_url' => $repo ? "https://github.com/$repo/releases/tag/" . rawurlencode( $version ) : '',

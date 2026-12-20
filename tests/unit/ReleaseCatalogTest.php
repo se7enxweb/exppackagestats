@@ -49,6 +49,9 @@ class ReleaseCatalogTest extends TestCase
         $this->assertSame( 'nexus', $nexus['family'] ); // from extra.exponential.family
         $this->assertSame( array( '1.3' ), array_column( $nexus['lines'], 'line' ) ); // 3.1 is an old upstream line
         $this->assertSame( 'composer create-project se7enxweb/exponential-platform-nexus:~1.3.0.15 my-project', $nexus['lines'][0]['command'] );
+        $this->assertSame( '~0.0.0.8', $nexus['lines'][0]['dxp'] );
+        $this->assertSame( '^5.0.15', $nexus['lines'][0]['bridge'] );
+        $this->assertSame( '', $dxp['lines'][0]['bridge'] );
 
         $old = $doc['packages']['se7enxweb/old-thing'];
         $this->assertSame( 'se7enxweb/new-thing', $old['abandoned'] );
