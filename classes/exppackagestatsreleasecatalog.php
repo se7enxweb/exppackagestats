@@ -90,7 +90,8 @@ class expPackageStatsReleaseCatalog
         if ( $full )
         {
             // the timestamp to ask the feed from next time, taken before the full read so nothing falls between
-            $probe = $this->http->getJson( $api . '/metadata/changes.json' );
+            // (asked with "since" = now: Packagist answers 400 without it, 200 with no actions and its timestamp with it)
+            $probe = $this->http->getJson( $api . '/metadata/changes.json?since=' . ( $now * 10000 ) );
             $since = (int) ( $probe['timestamp'] ?? 0 );
             $list = $this->http->getJson( $api . '/packages/list.json?vendor=' . rawurlencode( $this->s['vendor'] ) );
             $names = is_array( $list ) && isset( $list['packageNames'] ) ? $list['packageNames'] : null;
