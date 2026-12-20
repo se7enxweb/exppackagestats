@@ -44,9 +44,12 @@ class expPackageStatsReleaseCatalog
             'family_rules' => array(),        // list of array( pattern (fnmatch on the package name), family id )
             'package_names' => array(),       // package => display name
             'line_names' => array(),          // "package line" => display name (e.g. "se7enxweb/exponential-platform-dxp 0.0" => "DXP 5.x")
-            'line_notes' => array(),          // "package line" => a short note shown with the line (e.g. "Installs on PHP 7.4")
+            'line_notes' => array(),          // "package line" => a short note shown with the line (e.g. "Installs on PHP 7.4");
+                                              // "package line@version": only while that version is the line's latest
+
             'hidden_packages' => array(),     // patterns
-            'hidden_lines' => array(),        // "package line"
+            'hidden_lines' => array(),        // "package line", or "package line@version": hidden only while that version
+                                              // (or an older one) is the line's latest, so a fixed release shows by itself
             'max_line_age_days' => 540,
             'abandoned' => 'replace',         // replace: show with the replacement; hide: leave out
             'project_dir' => 'my-project',
@@ -190,10 +193,16 @@ class expPackageStatsReleaseCatalog
         $extra = is_array( $newest['extra']['exponential'] ?? null ) ? $newest['extra']['exponential'] : array();
         $type = (string) ( $newest['type'] ?? 'library' );
         $lines = array();
+        $seen = array();
         foreach ( $versions as $v )
         {
             $line = isset( $v['extra']['exponential']['line'] ) ? (string) $v['extra']['exponential']['line'] : self::lineOf( (string) $v['version'] );
-            if ( $line === null || isset( $lines[$line] ) || in_array( "$name $line", $this->s['hidden_lines'], true ) )
+            if ( $line === null || isset( $seen[$line] ) )
+            {
+                continue;
+            }
+            $seen[$line] = true; // the first (newest) version of a line decides; older ones never stand in for it
+            if ( self::lookup( $this->s['hidden_lines'], "$name $line", (string) $v['version'] ) !== null )
             {
                 continue;
             }
@@ -238,7 +247,7 @@ class expPackageStatsReleaseCatalog
         return array(
             'line' => $line,
             'line_name' => $this->s['line_names']["$name $line"] ?? $line,
-            'note' => $this->s['line_notes']["$name $line"] ?? '',
+            'note' => (string) ( self::lookup( $this->s['line_notes'], "$name $line", $version ) ?? '' ),
             'version' => $version,
             'time' => $time,
             'php' => (string) ( $require['php'] ?? '' ),
@@ -279,6 +288,34 @@ class expPackageStatsReleaseCatalog
             }
         }
         return false;
+    }
+
+    /**
+     * The entry of a settings list for "package line" at $version: a list of keys, or key => value. A key
+     * "package line@limit" applies only while $version is not newer than limit, so the entry ends by itself with the
+     * next release. Returns the value (true for a plain list), or null when no entry applies.
+     */
+    public static function lookup( array $entries, string $key, string $version )
+    {
+        foreach ( $entries as $k => $val )
+        {
+            $entry = is_int( $k ) ? (string) $val : (string) $k;
+            $value = is_int( $k ) ? true : $val;
+            $limit = '';
+            if ( strpos( $entry, '@' ) !== false )
+            {
+                list( $entry, $limit ) = explode( '@', $entry, 2 );
+            }
+            if ( trim( $entry ) !== $key )
+            {
+                continue;
+            }
+            if ( $limit === '' || version_compare( ltrim( $version, 'vV' ), ltrim( trim( $limit ), 'vV' ), '<=' ) )
+            {
+                return $value;
+            }
+        }
+        return null;
     }
 
     /** "https://github.com/se7enxweb/synergy.git" -> "se7enxweb/synergy"; '' when the source is not on GitHub. */

@@ -103,9 +103,11 @@ FamilyRules[]
 # Display names: package;name and "package line";name (a line is the first two parts of a version: 2.5, 0.0)
 PackageNames[]
 LineNames[]
-# A short note shown with a line: "package line";text (e.g. a known install limit until the next release)
+# A short note shown with a line: "package line";text (e.g. a known install limit until the next release).
+# "package line@version";text shows it only while that version (or an older one) is the line's newest release.
 LineNotes[]
-# Hidden: package patterns, and "package line" entries
+# Hidden: package patterns, and "package line" entries; "package line@version" hides the line only while that
+# version (or an older one) is its newest release, so the next release shows by itself
 HiddenPackages[]
 HiddenLines[]
 # GitHub release titles and notes: asked once per repository and tag (tags never change). Requests per run, and the

@@ -114,6 +114,26 @@ class ReleaseCatalogTest extends TestCase
         $this->assertNotEmpty( $store->loadView( 'releases' )['families'] );
     }
 
+    public function testHiddenAndNotesUntilANewerRelease(): void
+    {
+        $http = new expPackageStatsFixtureHttp( 'releases' );
+        $settings = array(
+            // hidden while v4.6.33.1 is the newest 4.6: it is, so the line is hidden (and no older 4.6 stands in)
+            'hidden_lines' => array( 'se7enxweb/exponential-platform-dxp 4.6@v4.6.33.1',
+                                     // hidden while 2.5.32.0 or older is the newest: 2.5.32.1 is newer, so it shows
+                                     'se7enxweb/exponential-platform-dxp 2.5@2.5.32.0' ),
+            'line_notes' => array( 'se7enxweb/exponential-platform-dxp 2.5@v2.5.32.1' => 'Installs on PHP 7.4',
+                                   'se7enxweb/exponential-platform-dxp 0.0@0.0.0.7' => 'old note' ),
+        ) + $this->settings();
+        $doc = ( new expPackageStatsReleaseCatalog( $http, $settings ) )->build( self::NOW );
+        $dxp = $doc['packages']['se7enxweb/exponential-platform-dxp'];
+        $this->assertSame( array( '6.0', '2.5', '0.0' ), array_column( $dxp['lines'], 'line' ) );
+        $this->assertSame( 'Installs on PHP 7.4', $dxp['lines'][1]['note'] );
+        $this->assertSame( '', $dxp['lines'][2]['note'] ); // 0.0.0.8 is newer than the note's limit
+        $this->assertTrue( expPackageStatsReleaseCatalog::lookup( array( 'a 1.0' ), 'a 1.0', '1.0.0.9' ) );
+        $this->assertNull( expPackageStatsReleaseCatalog::lookup( array( 'a 1.0@1.0.0.8' ), 'a 1.0', '1.0.0.9' ) );
+    }
+
     public function testLineOf(): void
     {
         $this->assertSame( '2.5', expPackageStatsReleaseCatalog::lineOf( 'v2.5.32.1' ) );
