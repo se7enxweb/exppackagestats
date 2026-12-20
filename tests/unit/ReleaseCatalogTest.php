@@ -97,11 +97,16 @@ class ReleaseCatalogTest extends TestCase
         $this->assertSame( 'Nexus 1.3 on Exponential Platform DXP 0.0.0.8, 7x Synergy 7.4.', $l['github']['excerpt'] );
         $this->assertSame( 'v4.6.33.1', expPackageStatsReleaseCatalog::latest( $doc, 'se7enxweb/exponential-platform-dxp', '4.6' )['version'] );
         $this->assertNull( expPackageStatsReleaseCatalog::latest( $doc, 'se7enxweb/unknown' ) );
+        // a tag without a GitHub release (404) links to the tag's tree instead of a missing release page
+        $this->assertSame( 'https://github.com/se7enxweb/exponential-platform-dxp/tree/v4.6.33.1',
+                           expPackageStatsReleaseCatalog::latest( $doc, 'se7enxweb/exponential-platform-dxp', '4.6' )['release_url'] );
 
         // a second run asks GitHub for nothing it has seen (tags never change)
         $http->asked = array();
         $again = expPackageStatsReleaseRefresher::run( $store, $http, $this->settings(), self::NOW + 900 );
         $this->assertSame( 0, $again['github_asked'] );
+        $this->assertSame( 'https://github.com/se7enxweb/exponential-platform-dxp/tree/v4.6.33.1',
+                           expPackageStatsReleaseCatalog::latest( $again, 'se7enxweb/exponential-platform-dxp', '4.6' )['release_url'] );
         $this->assertSame( 'Nexus 1.3 on Exponential Platform DXP 0.0.0.8', expPackageStatsReleaseCatalog::latest( $again, 'se7enxweb/exponential-platform-nexus' )['github']['title'] );
         $this->assertNotEmpty( $store->loadView( 'releases' )['families'] );
     }

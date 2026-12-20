@@ -60,6 +60,10 @@ class expPackageStatsGitHubReleases
                 if ( isset( $known[$key] ) )
                 {
                     $catalog['packages'][$name]['lines'][$i]['github'] = $known[$key];
+                    if ( strpos( (string) $known[$key]['url'], '/tree/' ) !== false )
+                    {
+                        $catalog['packages'][$name]['lines'][$i]['release_url'] = $known[$key]['url'];
+                    }
                     continue;
                 }
                 if ( $this->budget <= 0 )
@@ -74,13 +78,23 @@ class expPackageStatsGitHubReleases
                     $headers[] = 'Authorization: Bearer ' . $this->token;
                 }
                 $r = $this->http->getJson( $this->apiUrl . '/repos/' . $p['repo'] . '/releases/tags/' . rawurlencode( $l['version'] ), $headers );
-                // a tag without a GitHub release is remembered too, so it is not asked again
-                $catalog['packages'][$name]['lines'][$i]['github'] = is_array( $r ) ? array(
-                    'title' => self::title( (string) ( $r['name'] ?? '' ), $l['version'] ),
-                    'excerpt' => self::excerpt( (string) ( $r['body'] ?? '' ) ),
-                    'url' => (string) ( $r['html_url'] ?? '' ),
-                    'published_at' => strtotime( (string) ( $r['published_at'] ?? '' ) ) ?: 0,
-                ) : array( 'title' => '', 'excerpt' => '', 'url' => '', 'published_at' => 0 );
+                if ( is_array( $r ) )
+                {
+                    $catalog['packages'][$name]['lines'][$i]['github'] = array(
+                        'title' => self::title( (string) ( $r['name'] ?? '' ), $l['version'] ),
+                        'excerpt' => self::excerpt( (string) ( $r['body'] ?? '' ) ),
+                        'url' => (string) ( $r['html_url'] ?? '' ),
+                        'published_at' => strtotime( (string) ( $r['published_at'] ?? '' ) ) ?: 0,
+                    );
+                }
+                elseif ( strpos( (string) $this->http->lastError, '404' ) !== false )
+                {
+                    // a tag without a GitHub release: remembered (not asked again), linked to the tag's tree
+                    $catalog['packages'][$name]['lines'][$i]['github'] = array( 'title' => '', 'excerpt' => '', 'published_at' => 0,
+                        'url' => 'https://github.com/' . $p['repo'] . '/tree/' . rawurlencode( $l['version'] ) );
+                    $catalog['packages'][$name]['lines'][$i]['release_url'] = $catalog['packages'][$name]['lines'][$i]['github']['url'];
+                }
+                // any other failure (rate limit, network): asked again on a later run
             }
         }
         return $catalog;
