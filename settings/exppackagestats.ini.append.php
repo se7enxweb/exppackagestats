@@ -100,6 +100,8 @@ ProjectDirectory=my-project
 FamilyOrder[]
 # Rules: fnmatch pattern on the package name;family id. First match wins.
 FamilyRules[]
+# Order of packages inside a family: fnmatch patterns, earlier first (the rest by display name)
+PackageOrder[]
 # Display names: package;name and "package line";name (a line is the first two parts of a version: 2.5, 0.0)
 PackageNames[]
 LineNames[]

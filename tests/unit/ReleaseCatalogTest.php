@@ -134,6 +134,27 @@ class ReleaseCatalogTest extends TestCase
         $this->assertNull( expPackageStatsReleaseCatalog::lookup( array( 'a 1.0@1.0.0.8' ), 'a 1.0', '1.0.0.9' ) );
     }
 
+    public function testPhpRangeForPeople(): void
+    {
+        $this->assertSame( '7.4 to 8.7', expPackageStatsReleaseCatalog::phpRange( '^7.4 || ^8.0 || ^8.1 || ^8.2 || ^8.3 || ^8.4 || ^8.5 || ^8.6 || ^8.7' ) );
+        $this->assertSame( '8.4 to 8.7', expPackageStatsReleaseCatalog::phpRange( '^8.4.1 || ^8.5 || ^8.6 || ^8.7' ) );
+        $this->assertSame( '8.4 or later', expPackageStatsReleaseCatalog::phpRange( '>=8.4' ) );
+        $this->assertSame( '7.4 or later', expPackageStatsReleaseCatalog::phpRange( '^7.4 || ^8.0' ) );
+        $this->assertSame( '8.0 or later', expPackageStatsReleaseCatalog::phpRange( '^8.0' ) );
+        $this->assertSame( '^5.5.9|>=7.0.8', expPackageStatsReleaseCatalog::phpRange( '^5.5.9|>=7.0.8' ) );
+    }
+
+    public function testPackageOrderInsideAFamily(): void
+    {
+        $http = new expPackageStatsFixtureHttp( 'releases' );
+        $c = new expPackageStatsReleaseCatalog( $http, array( 'family_rules' => array( array( 'se7enxweb/*', 'all' ) ),
+                                                              'package_order' => array( 'se7enxweb/old-thing', 'se7enxweb/exponential-platform-nexus' ) ) + $this->settings() );
+        $view = $c->view( $c->build( self::NOW ) );
+        $all = array_values( array_filter( $view['families'], function ( $f ) { return $f['id'] === 'all'; } ) )[0];
+        // by name the DXP metapackage would come first; the order puts old-thing first (Nexus has its own family)
+        $this->assertSame( array( 'se7enxweb/old-thing', 'se7enxweb/exponential-platform-dxp' ), array_column( $all['packages'], 'name' ) );
+    }
+
     public function testLineOf(): void
     {
         $this->assertSame( '2.5', expPackageStatsReleaseCatalog::lineOf( 'v2.5.32.1' ) );

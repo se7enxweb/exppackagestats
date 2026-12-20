@@ -43,6 +43,7 @@ class expPackageStatsReleaseCatalog
             'family_order' => array(),        // family id => display name, in page order
             'family_rules' => array(),        // list of array( pattern (fnmatch on the package name), family id )
             'package_names' => array(),       // package => display name
+            'package_order' => array(),       // fnmatch patterns: packages matching an earlier one come first in a family
             'line_names' => array(),          // "package line" => display name (e.g. "se7enxweb/exponential-platform-dxp 0.0" => "DXP 5.x")
             'line_notes' => array(),          // "package line" => a short note shown with the line (e.g. "Installs on PHP 7.4");
                                               // "package line@version": only while that version is the line's latest
@@ -251,6 +252,7 @@ class expPackageStatsReleaseCatalog
             'version' => $version,
             'time' => $time,
             'php' => (string) ( $require['php'] ?? '' ),
+            'php_range' => self::phpRange( (string) ( $require['php'] ?? '' ) ),
             'synergy' => (string) ( $require['se7enxweb/synergy'] ?? '' ),
             // what a line is built on, for the matrix: the DXP metapackage and Legacy Bridge (the Exponential 6 kernel)
             'dxp' => (string) ( $require['se7enxweb/exponential-platform-dxp'] ?? '' ),
@@ -318,6 +320,42 @@ class expPackageStatsReleaseCatalog
         return null;
     }
 
+    /**
+     * A PHP constraint for people: "^7.4 || ^8.0 || ... || ^8.7" -> "7.4 to 8.7", ">=8.4" or "^8.4" -> "8.4 or later",
+     * "^7.4 || ^8.0" -> "7.4 or later"; anything else is returned as it is.
+     */
+    public static function phpRange( string $c ): string
+    {
+        $c = trim( $c );
+        if ( preg_match( '/^(?:>=\s*|\^)(\d+\.\d+)(?:\.\d+)?$/', $c, $m ) )
+        {
+            return $m[1] . ' or later';
+        }
+        $parts = preg_split( '/\s*\|\|?\s*/', $c );
+        $mins = array();
+        foreach ( $parts as $part )
+        {
+            if ( !preg_match( '/^(?:\^|~)(\d+)\.(\d+)(?:\.\d+)?$/', $part, $m ) )
+            {
+                return $c;
+            }
+            $mins[] = $m[1] . '.' . $m[2];
+        }
+        if ( !$mins )
+        {
+            return $c;
+        }
+        usort( $mins, 'version_compare' );
+        $low = $mins[0];
+        $high = end( $mins );
+        // a lone "^8.0" at the top means every 8.x: open-ended
+        if ( count( $mins ) === 1 || substr( $high, -2 ) === '.0' )
+        {
+            return $low . ' or later';
+        }
+        return $low . ' to ' . $high;
+    }
+
     /** "https://github.com/se7enxweb/synergy.git" -> "se7enxweb/synergy"; '' when the source is not on GitHub. */
     public static function githubRepo( string $url ): string
     {
@@ -351,7 +389,14 @@ class expPackageStatsReleaseCatalog
                 unset( $families[$id] );
                 continue;
             }
-            usort( $families[$id]['packages'], function ( $a, $b ) { return strcasecmp( $a['display'], $b['display'] ); } );
+            $order = $this->s['package_order'];
+            $rank = function ( $name ) use ( $order ) {
+                foreach ( $order as $i => $pattern ) { if ( fnmatch( $pattern, $name ) ) { return $i; } }
+                return count( $order );
+            };
+            usort( $families[$id]['packages'], function ( $a, $b ) use ( $rank ) {
+                return ( $rank( $a['name'] ) <=> $rank( $b['name'] ) ) ?: strcasecmp( $a['display'], $b['display'] );
+            } );
         }
         return array( 'fetched_at' => (int) ( $catalog['fetched_at'] ?? 0 ), 'errors' => count( $catalog['errors'] ?? array() ),
                       'families' => array_values( $families ) );

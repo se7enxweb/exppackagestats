@@ -45,6 +45,7 @@ class expPackageStatsReleaseRefresher
             'family_order' => $pairs( 'FamilyOrder' ),
             'family_rules' => $rules,
             'package_names' => $pairs( 'PackageNames' ),
+            'package_order' => array_values( array_filter( (array) $get( 'PackageOrder', array() ) ) ),
             'line_names' => $pairs( 'LineNames' ),
             'line_notes' => $pairs( 'LineNotes' ),
             'hidden_packages' => array_values( array_filter( (array) $get( 'HiddenPackages', array() ) ) ),
