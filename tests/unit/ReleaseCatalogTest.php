@@ -31,7 +31,7 @@ class ReleaseCatalogTest extends TestCase
         $this->assertSame( array(), $doc['errors'] );
         $this->assertTrue( $doc['full'] );
         $this->assertSame( 17977000000000, $doc['changes_since'] );
-        $this->assertSame( array( 'se7enxweb/exponential-platform-dxp', 'se7enxweb/exponential-platform-nexus', 'se7enxweb/old-thing' ),
+        $this->assertSame( array( 'se7enxweb/exp_find', 'se7enxweb/exponential-platform-dxp', 'se7enxweb/exponential-platform-nexus', 'se7enxweb/old-thing' ),
                            array_keys( $doc['packages'] ) );
 
         $dxp = $doc['packages']['se7enxweb/exponential-platform-dxp'];
@@ -68,7 +68,8 @@ class ReleaseCatalogTest extends TestCase
         $doc = $c->build( self::NOW );
         $this->assertArrayNotHasKey( 'se7enxweb/old-thing', $doc['packages'] );
         $view = $c->view( $doc );
-        $this->assertSame( array( 'dxp', 'nexus' ), array_column( $view['families'], 'id' ) );
+        // configured families first, in their order; others (exp_find by its Composer type) after them
+        $this->assertSame( array( 'dxp', 'nexus', 'extensions' ), array_column( $view['families'], 'id' ) );
     }
 
     public function testChangesFeedRereadsOnlyChangedPackagesAndKeepsLastKnownGood(): void
@@ -148,11 +149,27 @@ class ReleaseCatalogTest extends TestCase
     {
         $http = new expPackageStatsFixtureHttp( 'releases' );
         $c = new expPackageStatsReleaseCatalog( $http, array( 'family_rules' => array( array( 'se7enxweb/*', 'all' ) ),
-                                                              'package_order' => array( 'se7enxweb/old-thing', 'se7enxweb/exponential-platform-nexus' ) ) + $this->settings() );
+                                                              'package_order' => array( 'se7enxweb/old-thing', 'se7enxweb/exponential-platform-nexus' ),
+                                                              'hidden_packages' => array( 'se7enxweb/exp_find' ) ) + $this->settings() );
         $view = $c->view( $c->build( self::NOW ) );
         $all = array_values( array_filter( $view['families'], function ( $f ) { return $f['id'] === 'all'; } ) )[0];
         // by name the DXP metapackage would come first; the order puts old-thing first (Nexus has its own family)
         $this->assertSame( array( 'se7enxweb/old-thing', 'se7enxweb/exponential-platform-dxp' ), array_column( $all['packages'], 'name' ) );
+    }
+
+    public function testDateStyleUpstreamTagsAreNotTheLatest(): void
+    {
+        $http = new expPackageStatsFixtureHttp( 'releases' );
+        $settings = array( 'constraints' => array( 'se7enxweb/exp_find' => '^' ) ) + $this->settings();
+        $doc = ( new expPackageStatsReleaseCatalog( $http, $settings ) )->build( self::NOW );
+        $find = $doc['packages']['se7enxweb/exp_find'];
+        // v2017.12.0.1 is Packagist's highest version and recent enough, but the package has a semver line
+        $this->assertSame( array( '3.0' ), array_column( $find['lines'], 'line' ) );
+        $this->assertSame( 'v3.0.21', $find['lines'][0]['version'] );
+        $this->assertTrue( $find['lines'][0]['newest_line'] );
+        $this->assertSame( 'composer require se7enxweb/exp_find:^3.0.21', $find['lines'][0]['command'] );
+        $kept = ( new expPackageStatsReleaseCatalog( $http, array( 'date_lines' => 'keep' ) + $settings ) )->build( self::NOW );
+        $this->assertSame( array( '2017.12', '3.0' ), array_column( $kept['packages']['se7enxweb/exp_find']['lines'], 'line' ) );
     }
 
     public function testLineOf(): void

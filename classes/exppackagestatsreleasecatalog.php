@@ -55,6 +55,9 @@ class expPackageStatsReleaseCatalog
             'abandoned' => 'replace',         // replace: show with the replacement; hide: leave out
             'project_dir' => 'my-project',
             'full_every_hours' => 24,
+            'constraints' => array(),         // package => operator of the install command: "~" (default) or "^"
+            'date_lines' => 'ignore',         // date-style upstream tags (v2017.12.0.1): ignore when the package has
+                                              // semver lines too; "keep" treats them as lines
         );
     }
 
@@ -218,6 +221,16 @@ class expPackageStatsReleaseCatalog
         {
             return null;
         }
+        // date-style upstream tags (first part a year, v2017.12.0.1) outrank every semver line by version, and
+        // Packagist calls them the highest; when the package has semver lines, they are not this package's releases
+        if ( $this->s['date_lines'] === 'ignore' )
+        {
+            $semver = array_filter( array_keys( $lines ), function ( $l ) { return (int) $l < 1000; } );
+            if ( $semver )
+            {
+                $lines = array_intersect_key( $lines, array_flip( $semver ) );
+            }
+        }
         // the newest line by version comes first; it carries the "latest" badge of the package
         uksort( $lines, function ( $a, $b ) { return version_compare( $b . '.0', $a . '.0' ); } );
         $first = array_key_first( $lines );
@@ -240,7 +253,8 @@ class expPackageStatsReleaseCatalog
     {
         $version = (string) $v['version'];
         $require = is_array( $v['require'] ?? null ) ? $v['require'] : array();
-        $constraint = '~' . ltrim( $version, 'vV' );
+        $op = ( $this->s['constraints'][$name] ?? '~' ) === '^' ? '^' : '~';
+        $constraint = $op . ltrim( $version, 'vV' );
         $command = $type === 'project'
             ? "composer create-project $name:$constraint " . $this->s['project_dir']
             : "composer require $name:$constraint";

@@ -93,6 +93,11 @@ Enabled=disabled
 MaxLineAgeDays=540
 # Abandoned packages (Packagist's flag): replace = shown with a pointer to the replacement, hide = left out
 Abandoned=replace
+# Date-style upstream tags (v2017.12.0.1, from before a fork took over the package) next to semver lines: ignore
+# (default; Packagist calls them the highest version, but they are not the package's releases) or keep
+DateLines=ignore
+# The operator of the install command per package: package;^ (default ~, which keeps a project on its line)
+Constraints[]
 # The directory name in create-project commands
 ProjectDirectory=my-project
 # Families in page order: id;display name. A package names its family in composer.json extra.exponential.family,
