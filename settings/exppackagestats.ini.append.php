@@ -103,6 +103,8 @@ FamilyRules[]
 # Display names: package;name and "package line";name (a line is the first two parts of a version: 2.5, 0.0)
 PackageNames[]
 LineNames[]
+# A short note shown with a line: "package line";text (e.g. a known install limit until the next release)
+LineNotes[]
 # Hidden: package patterns, and "package line" entries
 HiddenPackages[]
 HiddenLines[]

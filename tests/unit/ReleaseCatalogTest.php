@@ -18,6 +18,7 @@ class ReleaseCatalogTest extends TestCase
             'family_order' => array( 'dxp' => 'Exponential Platform DXP', 'nexus' => 'Exponential Platform Nexus' ),
             'family_rules' => array( array( 'se7enxweb/exponential-platform-dxp', 'dxp' ) ),
             'line_names' => array( 'se7enxweb/exponential-platform-dxp 0.0' => '5.x' ),
+            'line_notes' => array( 'se7enxweb/exponential-platform-dxp 2.5' => 'Installs on PHP 7.4' ),
             'hidden_packages' => array( 'se7enxweb/ezpublish' ),
             'github_budget' => 10,
         );
@@ -42,6 +43,8 @@ class ReleaseCatalogTest extends TestCase
         $this->assertSame( '^7.4 || ^8.0', $dxp['lines'][2]['php'] );
         $this->assertSame( '~3.4.62', $dxp['lines'][2]['synergy'] );
         $this->assertSame( '5.x', $dxp['lines'][3]['line_name'] );
+        $this->assertSame( 'Installs on PHP 7.4', $dxp['lines'][2]['note'] );
+        $this->assertSame( '', $dxp['lines'][0]['note'] );
         $this->assertSame( 'composer require se7enxweb/exponential-platform-dxp:~2.5.32.1', $dxp['lines'][2]['command'] );
         $this->assertSame( 'https://github.com/se7enxweb/exponential-platform-dxp/releases/tag/v4.6.33.1', $dxp['lines'][1]['release_url'] );
 

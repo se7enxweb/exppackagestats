@@ -46,6 +46,7 @@ class expPackageStatsReleaseRefresher
             'family_rules' => $rules,
             'package_names' => $pairs( 'PackageNames' ),
             'line_names' => $pairs( 'LineNames' ),
+            'line_notes' => $pairs( 'LineNotes' ),
             'hidden_packages' => array_values( array_filter( (array) $get( 'HiddenPackages', array() ) ) ),
             'hidden_lines' => array_values( array_filter( (array) $get( 'HiddenLines', array() ) ) ),
             'max_line_age_days' => (int) $get( 'MaxLineAgeDays', 540 ),

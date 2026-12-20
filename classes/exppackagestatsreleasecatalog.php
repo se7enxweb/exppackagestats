@@ -44,6 +44,7 @@ class expPackageStatsReleaseCatalog
             'family_rules' => array(),        // list of array( pattern (fnmatch on the package name), family id )
             'package_names' => array(),       // package => display name
             'line_names' => array(),          // "package line" => display name (e.g. "se7enxweb/exponential-platform-dxp 0.0" => "DXP 5.x")
+            'line_notes' => array(),          // "package line" => a short note shown with the line (e.g. "Installs on PHP 7.4")
             'hidden_packages' => array(),     // patterns
             'hidden_lines' => array(),        // "package line"
             'max_line_age_days' => 540,
@@ -237,6 +238,7 @@ class expPackageStatsReleaseCatalog
         return array(
             'line' => $line,
             'line_name' => $this->s['line_names']["$name $line"] ?? $line,
+            'note' => $this->s['line_notes']["$name $line"] ?? '',
             'version' => $version,
             'time' => $time,
             'php' => (string) ( $require['php'] ?? '' ),
