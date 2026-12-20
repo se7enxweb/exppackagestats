@@ -25,7 +25,7 @@ class expPackageStatsFixtureHttp
         $this->map = json_decode( file_get_contents( $this->dir . '/index.json' ), true );
     }
 
-    public function getJson( string $url ): ?array
+    public function getJson( string $url, array $headers = array() ): ?array
     {
         $this->requests++;
         $this->asked[] = $url;

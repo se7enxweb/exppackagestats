@@ -1,0 +1,8 @@
+{"minified":"composer/2.0","packages":{"se7enxweb/exponential-platform-dxp":[
+ {"name":"se7enxweb/exponential-platform-dxp","description":"Exponential Platform DXP metapackage","version":"v6.0.0.2","time":"2026-12-19T11:50:06+00:00","type":"metapackage","source":{"url":"https://github.com/se7enxweb/exponential-platform-dxp.git","type":"git","reference":"0aedf2a4"},"require":{"php":"^8.4 || ^8.5 || ^8.6 || ^8.7","se7enxweb/synergy":"~8.2.4"}},
+ {"version":"v6.0.0.1","time":"2026-12-19T03:37:49+00:00","source":{"url":"https://github.com/se7enxweb/exponential-platform-dxp.git","type":"git","reference":"aaaa"}},
+ {"version":"v4.6.33.1","time":"2026-12-19T12:56:14+00:00","require":{"php":"^7.4 || ^8.0","se7enxweb/synergy":"~5.4.61"},"source":{"url":"https://github.com/se7enxweb/exponential-platform-dxp.git","type":"git","reference":"bbbb"}},
+ {"version":"v2.5.32.1","time":"2026-12-20T10:14:21+00:00","require":{"php":"^7.4 || ^8.0","se7enxweb/synergy":"~3.4.62"}},
+ {"version":"v0.0.0.8","time":"2026-12-20T09:14:15+00:00","require":{"php":"^8.3 || ^8.4","se7enxweb/synergy":"~7.4.29"}},
+ {"version":"6.0.x-dev","time":"2026-12-20T09:14:15+00:00"}
+]}}

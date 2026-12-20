@@ -44,3 +44,21 @@ $FunctionList['wizard_stamp'] = array(
     'parameter_type' => 'standard',
     'parameters' => array(),
 );
+// The release catalog (bin/php/releases.php): families with their packages and the newest release of each line
+$FunctionList['releases'] = array(
+    'name' => 'releases',
+    'operation_types' => array( 'read' ),
+    'call_method' => array( 'class' => 'expPackageStatsFunctionCollection', 'method' => 'fetchReleases' ),
+    'parameter_type' => 'standard',
+    // families: only these family ids, in this order (empty: every family in [ReleaseSettings] FamilyOrder order)
+    'parameters' => array( array( 'name' => 'families', 'type' => 'array', 'required' => false, 'default' => array() ) ),
+);
+// One release: the newest of a line of a package, or of its newest line; false when unknown
+$FunctionList['latest'] = array(
+    'name' => 'latest',
+    'operation_types' => array( 'read' ),
+    'call_method' => array( 'class' => 'expPackageStatsFunctionCollection', 'method' => 'fetchLatest' ),
+    'parameter_type' => 'standard',
+    'parameters' => array( array( 'name' => 'package', 'type' => 'string', 'required' => true ),
+                           array( 'name' => 'line', 'type' => 'string', 'required' => false, 'default' => '' ) ),
+);

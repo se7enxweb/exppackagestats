@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Added: the release catalog: the newest release of every line of every package of the vendor, grouped by product
+  family, built by `bin/php/releases.php` from a timer and kept in ezsite_data (`exppackagestats_releases`). Packages
+  are discovered from Packagist, read from their p2 metadata, and after the first run only those named by Packagist's
+  metadata changes feed are read again (a full run every 24 hours). Families come from composer.json
+  `extra.exponential.family`, else `[ReleaseSettings] FamilyRules`, else the Composer type; lines from the first two
+  parts of a version (or `extra.exponential.line`); old upstream lines and abandoned packages are handled by
+  themselves. A package that fails keeps its stored entry.
+- Added: GitHub release titles and note excerpts for the newest release of each line, asked once per tag (tags never
+  change), with an optional read-only token from the kernel's secret store.
+- Added: the fetch functions `releases` and `latest` (for cards and for "latest version of X" in any page).
+- Updated: the HTTP client takes extra request headers.
+
 ## 1.0.4 (2026-12-13)
 
 - Updated: the installations figures count our own automation too, labeled "Including 7x internal test runs"; the

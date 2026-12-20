@@ -1,0 +1,3 @@
+{"minified":"composer/2.0","packages":{"se7enxweb/old-thing":[
+ {"name":"se7enxweb/old-thing","version":"v1.0.1","time":"2026-11-01T10:00:00+00:00","type":"library","abandoned":"se7enxweb/new-thing","source":{"url":"https://github.com/se7enxweb/old-thing.git","type":"git","reference":"dddd"},"require":{"php":">=8.0"}}
+]}}
