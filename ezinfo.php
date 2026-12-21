@@ -11,7 +11,7 @@ class exppackagestatsInfo
     {
         return array(
             'Name' => '<a href="https://github.com/se7enxweb/exppackagestats">Exponential Package Statistics</a>',
-            'Version' => "1.0.4",
+            'Version' => "1.0.5",
             'Official status' => "Supported",
             'Copyright' => 'Copyright (C) 1998 - 2026 Exponential Foundation and 7x; All rights reserved.',
             'License' => 'GNU General Public License v2.0 (or any later version)',
