@@ -81,6 +81,50 @@ SparkWeeks=12
 # the own store alone. Empty: this extension's own receiver and store (1.0.1).
 ViewSiteData=
 
+[ReleaseSettings]
+# The release catalog (bin/php/releases.php, from a timer): the newest release of every line of every package of
+# [packagistSettings] Vendor, grouped by product family, for the download cards (template
+# exppackagestats/releases.tpl) and the custom tag exp_latest. Packages, lines and the "latest" of each line are
+# found by themselves; the settings below only hold overrides. A site sets them in its own exppackagestats.ini.
+# Empty Vendor in [packagistSettings]: no catalog.
+Enabled=disabled
+# Lines whose newest release is older than this many days are left out (old upstream tags carried over by a fork);
+# 0 shows every line
+MaxLineAgeDays=540
+# Abandoned packages (Packagist's flag): replace = shown with a pointer to the replacement, hide = left out
+Abandoned=replace
+# Date-style upstream tags (v2017.12.0.1, from before a fork took over the package) next to semver lines: ignore
+# (default; Packagist calls them the highest version, but they are not the package's releases) or keep
+DateLines=ignore
+# The operator of the install command per package: package;^ (default ~, which keeps a project on its line)
+Constraints[]
+# The directory name in create-project commands
+ProjectDirectory=my-project
+# Families in page order: id;display name. A package names its family in composer.json extra.exponential.family,
+# else the first matching FamilyRules entry decides, else its Composer type (extensions, projects, libraries).
+FamilyOrder[]
+# Rules: fnmatch pattern on the package name;family id. First match wins.
+FamilyRules[]
+# Order of packages inside a family: fnmatch patterns, earlier first (the rest by display name)
+PackageOrder[]
+# Display names: package;name and "package line";name (a line is the first two parts of a version: 2.5, 0.0)
+PackageNames[]
+LineNames[]
+# A short note shown with a line: "package line";text (e.g. a known install limit until the next release).
+# "package line@version";text shows it only while that version (or an older one) is the line's newest release.
+LineNotes[]
+# Hidden: package patterns, and "package line" entries; "package line@version" hides the line only while that
+# version (or an older one) is its newest release, so the next release shows by itself
+HiddenPackages[]
+HiddenLines[]
+# GitHub release titles and notes: asked once per repository and tag (tags never change). Requests per run, and the
+# kernel secret store entry (expSecrets) holding a read-only GitHub token, e.g. appstore_github_token; empty:
+# anonymous (60 an hour)
+GitHubBudget=50
+GitHubTokenSecret=
+# refresh.php --check: alert when the catalog has not been built cleanly for this many hours
+FailingHours=6
+
 [AlertSettings]
 # refresh.php --check exits 1 when a source has not finished a run cleanly for this many hours
 FailingHours=24

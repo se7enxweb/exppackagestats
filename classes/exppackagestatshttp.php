@@ -34,9 +34,10 @@ class expPackageStatsHttp
     }
 
     /**
+     * @param list<string> $headers extra request headers (the GitHub token of the release catalog); never logged
      * @return array|null the decoded document, null on any failure ($lastError says why)
      */
-    public function getJson( string $url ): ?array
+    public function getJson( string $url, array $headers = array() ): ?array
     {
         $this->lastError = '';
         if ( $this->delayMs > 0 && $this->requests > 0 )
@@ -56,7 +57,7 @@ class expPackageStatsHttp
                 CURLOPT_CONNECTTIMEOUT => 10,
                 CURLOPT_TIMEOUT => $this->timeout,
                 CURLOPT_ENCODING => '',
-                CURLOPT_HTTPHEADER => array( 'Accept: application/json', 'User-Agent: ' . $this->userAgent ),
+                CURLOPT_HTTPHEADER => array_merge( array( 'Accept: application/json', 'User-Agent: ' . $this->userAgent ), $headers ),
                 CURLOPT_HEADERFUNCTION => function ( $ch, $line ) use ( &$retryAfter ) {
                     if ( preg_match( '/^Retry-After:\s*(\d+)/i', $line, $m ) )
                     {

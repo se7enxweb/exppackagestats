@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.0.5 (2026-12-20)
+
+- Added: the release catalog: the newest release of every line of every package of the vendor, grouped by product
+  family, built by `bin/php/releases.php` from a timer and kept in ezsite_data (`exppackagestats_releases`). Packages
+  are discovered from Packagist, read from their p2 metadata, and after the first run only those named by Packagist's
+  metadata changes feed are read again (a full run every 24 hours). Families come from composer.json
+  `extra.exponential.family`, else `[ReleaseSettings] FamilyRules`, else the Composer type; lines from the first two
+  parts of a version (or `extra.exponential.line`); old upstream lines and abandoned packages are handled by
+  themselves. A package that fails keeps its stored entry.
+- Added: GitHub release titles and note excerpts for the newest release of each line, asked once per tag (tags never
+  change), with an optional read-only token from the kernel's secret store.
+- Added: the fetch functions `releases` and `latest` (for cards and for "latest version of X" in any page).
+- Updated: the HTTP client takes extra request headers.
+- Added: line notes and hidden lines from the settings (`LineNotes`, `HiddenLines`); an entry written as
+  `<package> <line>@<version>` holds only while that release is the line's newest, so a fixed release shows by itself.
+- Added: PHP shown as a readable range ("7.4 to 8.7") and a package order inside a family (`PackageOrder`).
+- Updated: the catalog keeps the DXP metapackage and Legacy Bridge each line requires.
+- Updated: a tag without a GitHub release links to the tag instead of a missing release page.
+- Updated: the changes feed is first asked with `since` set to now.
+- Updated: date-style upstream tags (a year as the first part, such as v2017.12.0.1) are not a package's latest
+  release when it also has semver lines (`DateLines=ignore`); the install operator of the command is a setting
+  (`Constraints[]`).
+
 ## 1.0.4 (2026-12-13)
 
 - Updated: the installations figures count our own automation too, labeled "Including 7x internal test runs"; the

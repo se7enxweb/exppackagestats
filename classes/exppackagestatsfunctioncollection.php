@@ -7,6 +7,8 @@
  *   fetch( 'exppackagestats', 'stamp' )                                       a string that changes with each run
  *   fetch( 'exppackagestats', 'wizard' )                                      the setup wizard's runs (classes, versions)
  *   fetch( 'exppackagestats', 'wizard_stamp' )                                a string that changes with its figures
+ *   fetch( 'exppackagestats', 'releases', hash( 'families', array( ... ) ) )  release catalog: families, packages, lines
+ *   fetch( 'exppackagestats', 'latest', hash( 'package', 'vendor/name', 'line', '1.3' ) )  one release, or false
  *
  * Numbers come as integers and, with the suffix _f, formatted with the thousands separator of the siteaccess's
  * locale; each period also has its change against the period before (change_day, change_week, change_month).
@@ -45,11 +47,52 @@ class expPackageStatsFunctionCollection
         return array( 'result' => self::decorate( $combined ) );
     }
 
+    public function fetchReleases( $families )
+    {
+        $view = expPackageStatsStore::instance()->loadView( expPackageStatsReleaseRefresher::SOURCE );
+        if ( !$view )
+        {
+            return array( 'result' => array( 'available' => false, 'families' => array(), 'fetched_at' => 0 ) );
+        }
+        $want = array_values( array_filter( (array) $families ) );
+        if ( $want )
+        {
+            $byId = array();
+            foreach ( $view['families'] as $f )
+            {
+                $byId[$f['id']] = $f;
+            }
+            $view['families'] = array();
+            foreach ( $want as $id )
+            {
+                if ( isset( $byId[$id] ) )
+                {
+                    $view['families'][] = $byId[$id];
+                }
+            }
+        }
+        $view['available'] = true;
+        // a cache-block key that changes with each run
+        $view['stamp'] = 'r' . (int) ( expPackageStatsStore::instance()->stamp()[expPackageStatsReleaseRefresher::SOURCE]['attempt_at'] ?? 0 );
+        return array( 'result' => $view );
+    }
+
+    public function fetchLatest( $package, $line )
+    {
+        $catalog = expPackageStatsStore::instance()->load( expPackageStatsReleaseRefresher::SOURCE );
+        $release = $catalog ? expPackageStatsReleaseCatalog::latest( $catalog, (string) $package, (string) $line ) : null;
+        return array( 'result' => $release ?? false );
+    }
+
     public function fetchStamp()
     {
         $parts = array();
         foreach ( expPackageStatsStore::instance()->stamp() as $source => $times )
         {
+            if ( $source === expPackageStatsReleaseRefresher::SOURCE )
+            {
+                continue; // the release catalog has its own key (releases.stamp), so the statistics page is not rebuilt every 15 minutes
+            }
             $parts[] = $source . ':' . (int) ( $times['attempt_at'] ?? 0 );
         }
         return array( 'result' => $parts ? implode( '-', $parts ) : 'none' );
